@@ -8,8 +8,8 @@
 const CONFIG = {
   repo: 'nevermore-glimpse/Nada_fan_Station',
   branch: 'main',
-  // 本地调试模式：本地服务器(?local=1 或 localhost/127.0.0.1)时直接读本仓库相对路径
-  mirrors: (location.search.includes('local') || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) ? [p => p] : [
+  // 本地调试模式：加 ?local=1 参数时直接读本仓库相对路径（配合本地静态服务器）
+  mirrors: location.search.includes('local') ? [p => p] : [
     p => `https://cdn.jsdelivr.net/gh/nevermore-glimpse/Nada_fan_Station@main/${p}`,
     p => `https://fastly.jsdelivr.net/gh/nevermore-glimpse/Nada_fan_Station@main/${p}`,
     p => `https://raw.githubusercontent.com/nevermore-glimpse/Nada_fan_Station/main/${p}`,

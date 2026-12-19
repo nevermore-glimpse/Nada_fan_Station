@@ -120,6 +120,7 @@ img { display: block; }
   background: var(--primary-soft); border-radius: var(--radius-sm);
   color: var(--primary); font-size: 12px; font-weight: 600;
 }
+.update-banner[hidden] { display: none; }
 .update-banner svg { width: 16px; height: 16px; flex-shrink: 0; }
 
 /* ---------- 游戏卡片列表 ---------- */
