@@ -63,17 +63,34 @@ async function fetchWithFallback(path, { bust = false, timeout = 12000 } = {}) {
 }
 
 // 通过 GitHub API 读取仓库文件内容（JSON / 文本兜底通道）
+// ETag 条件请求：内容未变返回 304，直接用本地缓存，且 304 不计入 GitHub 限流配额
+const LS_ETAGS = 'nada_etags';
 async function fetchJsonViaApi(path) {
+  const etags = store.get(LS_ETAGS, {});
+  const headers = { 'Accept': 'application/vnd.github+json' };
+  if (etags[path]) headers['If-None-Match'] = etags[path];
   const res = await fetch(`${CONFIG.api}/contents/${path}?ref=${CONFIG.branch}`, {
-    cache: 'no-store', headers: { 'Accept': 'application/vnd.github+json' },
+    cache: 'no-store', headers,
   });
+  if (res.status === 304) {
+    const cached = store.get('nada_apicache_' + path, null);
+    if (cached) return cached;
+    throw new Error('304-without-cache');
+  }
   if (!res.ok) throw new Error('api-failed ' + res.status);
   const j = await res.json();
   if (j.encoding !== 'base64' || typeof j.content !== 'string') throw new Error('bad-api-content');
   const bin = atob(j.content.replace(/\s/g, ''));
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return JSON.parse(new TextDecoder('utf-8').decode(bytes));
+  const parsed = JSON.parse(new TextDecoder('utf-8').decode(bytes));
+  const etag = res.headers.get('ETag');
+  if (etag) {
+    etags[path] = etag;
+    store.set(LS_ETAGS, etags);
+    store.set('nada_apicache_' + path, parsed);
+  }
+  return parsed;
 }
 
 // API 图片 data URI 会话级缓存（CDN 全挂时避免反复拉取同一张图）
@@ -168,7 +185,11 @@ async function loadGames() {
   const folders = await listGameFolders();
   const results = await Promise.allSettled(
     folders.map(async f => {
-      // game.json 优先走 GitHub API（无 CDN 缓存，版本号永远最新），失败再用镜像
+      // 本地调试模式直接读相对路径
+      if (location.search.includes('local')) {
+        return fetchWithFallback(`recourse/${f}/game.json`, { bust: true });
+      }
+      // game.json 优先走 GitHub API（ETag 条件请求：无变化 304 零流量零限流消耗），失败再用镜像
       try {
         return await fetchJsonViaApi(`recourse/${f}/game.json`);
       } catch {
@@ -265,7 +286,7 @@ function gameCardHTML(g, { showFav = true } = {}) {
   return `
   <article class="game-card" data-id="${g.id}">
     ${g.isNew ? `<span class="update-badge new">${ICONS.update}新</span>` : (g.hasUpdate ? `<span class="update-badge">${ICONS.update}更新</span>` : '')}
-    ${cover ? `<img class="game-cover" src="${cover}" alt="${g.title}封面" data-folder="${g._folder}" data-path="${g.cover}" loading="lazy">` : `<div class="game-cover"></div>`}
+    ${cover ? `<img class="game-cover" src="${cover}" alt="${g.title}封面" crossorigin="anonymous" data-folder="${g._folder}" data-path="${g.cover}" loading="lazy">` : `<div class="game-cover"></div>`}
     <div class="game-card-main">
       <h3 class="game-name">${g.title || g.id}</h3>
       <div class="game-meta">
@@ -278,11 +299,73 @@ function gameCardHTML(g, { showFav = true } = {}) {
   </article>`;
 }
 
+/* ---------------- IndexedDB 图片持久缓存 ----------------
+   键 = 游戏文件夹/图片路径 + updatedAt：版本不变直接用本地缓存零网络加载，
+   只有资源更新（updatedAt/版本变化）才重新拉取 */
+let _idbPromise = null;
+function idb() {
+  if (!_idbPromise) {
+    _idbPromise = new Promise((resolve, reject) => {
+      const req = indexedDB.open('nada_img_cache', 1);
+      req.onupgradeneeded = () => req.result.createObjectStore('img');
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  return _idbPromise;
+}
+async function idbGet(key) {
+  try {
+    const db = await idb();
+    return await new Promise(r => {
+      const t = db.transaction('img').objectStore('img').get(key);
+      t.onsuccess = () => r(t.result || null);
+      t.onerror = () => r(null);
+    });
+  } catch { return null; }
+}
+async function idbPut(key, blob) {
+  try {
+    const db = await idb();
+    await new Promise(r => {
+      const t = db.transaction('img', 'readwrite');
+      t.objectStore('img').put(blob, key);
+      t.oncomplete = () => r();
+      t.onerror = () => r();
+    });
+  } catch { /* 缓存失败不影响功能 */ }
+}
+
 function bindImgFallbacks(container) {
-  container.querySelectorAll('img.game-cover, .shots img, .detail-hero img').forEach(img => {
-    const folder = img.dataset.folder, path = img.dataset.path;
-    if (folder && path) bindImgFallback(img, folder, path);
+  container.querySelectorAll('img.game-cover, .shots img, .detail-hero img').forEach(img => hydrateImage(img));
+}
+
+// 图片水合：先查 IndexedDB 缓存（按版本），命中零网络加载；未命中走降级链并在成功后写缓存
+async function hydrateImage(img) {
+  const folder = img.dataset.folder, relPath = img.dataset.path;
+  if (!folder || !relPath) return;
+  const g = state.games.find(x => x._folder === folder);
+  const key = `${folder}/${relPath}|${(g && (g.updatedAt || g.version)) || ''}`;
+  const cached = await idbGet(key);
+  if (cached) {
+    img.src = URL.createObjectURL(cached);
+    return;
+  }
+  // 成功加载（无论来自哪个端点）后转 blob 写入缓存
+  img.addEventListener('load', function onOk() {
+    img.removeEventListener('load', onOk);
+    if (!img.naturalWidth) return;
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      canvas.getContext('2d').drawImage(img, 0, 0);
+      const type = /\.png$/i.test(relPath) ? 'image/png' : 'image/jpeg';
+      canvas.toBlob(async blob => { if (blob && blob.size < 500000) await idbPut(key, blob); }, type, 0.85);
+    } catch { /* 画布污染等异常忽略 */ }
   });
+  // 走多级降级链
+  bindImgFallback(img, folder, relPath);
 }
 
 // listEl/stateEl 传入容器；list 传入要渲染的数据（不传则用首页过滤结果 state.filtered）
@@ -466,7 +549,7 @@ function renderDetail(g) {
   const cover = g.cover ? assetUrl(g._folder, g.cover) : '';
   el.detailScroll.innerHTML = `
     <div class="detail-hero">
-      ${cover ? `<img src="${cover}" alt="${g.title}" data-folder="${g._folder}" data-path="${g.cover}">` : ''}
+      ${cover ? `<img src="${cover}" alt="${g.title}" crossorigin="anonymous" data-folder="${g._folder}" data-path="${g.cover}">` : ''}
       <div class="detail-hero-info">
         <h2 class="detail-title">${g.title || g.id}</h2>
         <p class="detail-subtitle">${g.subtitle || ''}</p>
@@ -504,7 +587,7 @@ function renderDetail(g) {
       <div class="detail-section">
         <h3 class="detail-section-title">游戏截图</h3>
         <div class="shots">
-          ${g.images.map(p => `<img src="${assetUrl(g._folder, p)}" data-folder="${g._folder}" data-path="${p}" alt="截图" loading="lazy">`).join('')}
+          ${g.images.map(p => `<img src="${assetUrl(g._folder, p)}" crossorigin="anonymous" data-folder="${g._folder}" data-path="${p}" alt="截图" loading="lazy">`).join('')}
         </div>
       </div>` : ''}
 
