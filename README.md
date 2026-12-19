@@ -1,0 +1,64 @@
+# 呐喊同人站 (Nada Fan Station)
+
+分享宝可梦同人游戏的移动端资源站。App 为纯静态 H5（零依赖），资源列表启动时自动从本仓库 `recourse/` 文件夹同步。
+
+## App 功能
+
+- **自动同步**：打开 App 自动拉取 `recourse/` 下所有游戏的 `game.json`
+- **更新角标**：游戏版本号变化时，列表卡片右上角显示「更新」角标；进入该游戏详情页后角标自动清除
+- **搜索 / 标签筛选**：按名称、标签过滤游戏
+- **收藏**：本地收藏喜欢的游戏
+- **网盘下载**：详情页一键复制提取码并打开网盘链接
+- 多 CDN 端点自动降级（jsdelivr → fastly → raw → GitHub API），适配国内网络
+
+## 使用
+
+直接用浏览器打开 `index.html`，或部署到任意静态托管（推荐开启 GitHub Pages）。
+手机浏览器打开后可选择「添加到主屏幕」，即以独立 App 形式运行（PWA）。
+
+## 如何更新 / 新增游戏资源
+
+1. 在 `recourse/` 下新建以游戏英文/拼音命名的文件夹，例如 `recourse/my-game/`
+2. 在文件夹内放入 `game.json`（格式见下方）和 `images/` 截图、封面
+3. 修改 `game.json` 中的 `version` 字段即代表发布新版本，用户端会自动标出「更新」
+4. （可选）同步更新 `recourse/index.json` 的 games 列表，可加速用户端同步
+
+## game.json 格式
+
+```json
+{
+  "id": "my-game",                    // 唯一 ID，建议与文件夹同名
+  "title": "游戏名称",
+  "subtitle": "副标题（可选）",
+  "version": "1.0",                   // 版本号，变更即触发用户端更新角标
+  "updatedAt": "2026-12-19",
+  "tags": ["汉化", "RPG"],
+  "cover": "images/cover.png",        // 相对当前文件夹的路径
+  "authors": { "original": "原作者", "translation": "汉化者" },
+  "description": "简介",
+  "features": ["特色1", "特色2"],
+  "images": ["images/shot1.png"],     // 截图列表
+  "links": [
+    { "name": "百度网盘", "url": "https://...", "code": "提取码(可选)" },
+    { "name": "夸克网盘", "url": "https://..." }
+  ]
+}
+```
+
+## 目录结构
+
+```
+├── index.html          # App 入口
+├── app.css / app.js    # 界面与逻辑（零依赖）
+├── manifest.json       # PWA 配置
+├── assets/icon.svg     # 应用图标
+└── recourse/           # 游戏资源（每个游戏一个文件夹）
+    ├── index.json      # 游戏文件夹索引（可选加速）
+    └── pokemon-dark-light/
+        ├── game.json
+        └── images/
+```
+
+## License
+
+MIT

@@ -1,0 +1,12 @@
+{
+  "name": "呐喊同人站",
+  "short_name": "呐喊同人站",
+  "description": "宝可梦同人游戏资源分享站，资源与 GitHub 仓库同步",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F4F6FB",
+  "theme_color": "#7B61FF",
+  "icons": [
+    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
