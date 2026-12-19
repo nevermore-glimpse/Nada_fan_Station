@@ -1,0 +1,10 @@
+.vs/
+temp/
+temp1/
+.push-tmp/
+node_modules/
+*.keystore
+*.jks
+Thumbs.db
+desktop.ini
+.DS_Store
