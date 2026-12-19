@@ -5,7 +5,7 @@
             有更新的游戏显示更新角标，进入详情页后清除角标
    ============================================================ */
 
-const APP_VERSION = '1.1.0'; // 应用自身版本号，与 GitHub Release tag 对应（v1.1.0）
+const APP_VERSION = '1.1.1'; // 应用自身版本号，与 GitHub Release tag 对应（v1.1.1）
 
 const CONFIG = {
   repo: 'nevermore-glimpse/Nada_fan_Station',
@@ -76,8 +76,13 @@ async function fetchJsonViaApi(path) {
   return JSON.parse(new TextDecoder('utf-8').decode(bytes));
 }
 
+// API 图片 data URI 会话级缓存（CDN 全挂时避免反复拉取同一张图）
+const apiImgCache = new Map();
+
 // 通过 GitHub API 把图片转 data URI（img 标签最终兜底，绕过一切 CDN 问题）
 async function apiImageToDataUri(gameFolder, relPath) {
+  const key = gameFolder + '/' + relPath;
+  if (apiImgCache.has(key)) return apiImgCache.get(key);
   const res = await fetch(`${CONFIG.api}/contents/recourse/${gameFolder}/${relPath}?ref=${CONFIG.branch}`, {
     cache: 'no-store', headers: { 'Accept': 'application/vnd.github+json' },
   });
@@ -85,7 +90,9 @@ async function apiImageToDataUri(gameFolder, relPath) {
   const j = await res.json();
   if (typeof j.content !== 'string') throw new Error('bad-api-image');
   const mime = /\.png$/i.test(relPath) ? 'image/png' : /\.gif$/i.test(relPath) ? 'image/gif' : 'image/jpeg';
-  return `data:${mime};base64,${j.content.replace(/\s/g, '')}`;
+  const uri = `data:${mime};base64,${j.content.replace(/\s/g, '')}`;
+  apiImgCache.set(key, uri);
+  return uri;
 }
 
 // 游戏封面/截图 URL（img 加载失败时自动换下一个端点，最终走 API data URI）
@@ -100,20 +107,29 @@ function bindImgFallback(imgEl, gameFolder, relPath) {
   imgEl.dataset.mirror = preferredMirror;
   imgEl.addEventListener('error', function handler() {
     const cur = parseInt(imgEl.dataset.mirror || '0', 10);
-    // 所有镜像都失败 → GitHub API 转 data URI（终极兜底，只试一次）
-    if (cur >= CONFIG.mirrors.length - 1) {
-      imgEl.removeEventListener('error', handler);
-      if (imgEl.dataset.apiTried) return;
-      imgEl.dataset.apiTried = '1';
-      imgEl.classList.add('img-loading');
-      apiImageToDataUri(gameFolder, relPath)
-        .then(uri => { imgEl.src = uri; imgEl.classList.remove('img-loading'); })
-        .catch(() => imgEl.classList.remove('img-loading'));
+    const rel = `recourse/${gameFolder}/${relPath}`;
+    // 1. 还有下一个镜像 → 换端点
+    if (cur < CONFIG.mirrors.length - 1) {
+      const { url, idx } = nextAssetUrl(gameFolder, relPath, cur);
+      imgEl.dataset.mirror = idx;
+      imgEl.src = url;
       return;
     }
-    const { url, idx } = nextAssetUrl(gameFolder, relPath, cur);
-    imgEl.dataset.mirror = idx;
-    imgEl.src = url;
+    // 2. 镜像全挂 → weserv 图片代理（不占 GitHub API 限流配额）
+    if (!imgEl.dataset.weserv) {
+      imgEl.dataset.weserv = '1';
+      imgEl.classList.add('img-loading');
+      imgEl.src = `https://images.weserv.nl/?url=raw.githubusercontent.com/nevermore-glimpse/Nada_fan_Station/main/${rel}&w=720`;
+      return;
+    }
+    // 3. 代理也挂 → GitHub API 转 data URI（受限于 60 次/小时，最后手段，只试一次）
+    imgEl.removeEventListener('error', handler);
+    if (imgEl.dataset.apiTried) return;
+    imgEl.dataset.apiTried = '1';
+    imgEl.classList.add('img-loading');
+    apiImageToDataUri(gameFolder, relPath)
+      .then(uri => { imgEl.src = uri; imgEl.classList.remove('img-loading'); })
+      .catch(() => imgEl.classList.remove('img-loading'));
   });
 }
 
@@ -249,7 +265,7 @@ function gameCardHTML(g, { showFav = true } = {}) {
   return `
   <article class="game-card" data-id="${g.id}">
     ${g.isNew ? `<span class="update-badge new">${ICONS.update}新</span>` : (g.hasUpdate ? `<span class="update-badge">${ICONS.update}更新</span>` : '')}
-    ${cover ? `<img class="game-cover" src="${cover}" alt="${g.title}封面" loading="lazy">` : `<div class="game-cover"></div>`}
+    ${cover ? `<img class="game-cover" src="${cover}" alt="${g.title}封面" data-folder="${g._folder}" data-path="${g.cover}" loading="lazy">` : `<div class="game-cover"></div>`}
     <div class="game-card-main">
       <h3 class="game-name">${g.title || g.id}</h3>
       <div class="game-meta">

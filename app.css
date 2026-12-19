@@ -172,6 +172,12 @@ img { display: block; }
   background: var(--danger-soft); color: var(--danger);
 }
 .update-badge.new { background: var(--primary-soft); color: var(--primary); }
+
+/* 图片 API 兜底加载中：隐藏裂图 alt 文字，显示中性底色 */
+.game-cover.img-loading, .shots img.img-loading, .detail-hero img.img-loading {
+  color: transparent;
+  background: var(--surface-mute);
+}
 .update-badge svg { width: 11px; height: 11px; }
 .fav-btn {
   position: absolute; right: 12px; bottom: 12px;
