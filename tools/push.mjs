@@ -67,11 +67,16 @@ const api = (method, path, body = null, attempt = 0) => {
   }
 };
 
-// 断点检测：README.md 已存在且一致则视为已推送
+// 断点检测：关键文件内容全部一致才视为已推送
 try {
-  const remote = api('GET', `/repos/${REPO}/contents/README.md?ref=${BRANCH}`);
-  const local = readFileSync(`${REPODIR}/README.md`).toString('base64');
-  if (remote.content.replace(/\n/g, '') === local.replace(/\n/g, '')) {
+  const KEYS = ['README.md', 'app.js'];
+  let same = true;
+  for (const k of KEYS) {
+    const remote = api('GET', `/repos/${REPO}/contents/${k}?ref=${BRANCH}`);
+    const local = readFileSync(`${REPODIR}/${k}`).toString('base64');
+    if (remote.content.replace(/\n/g, '') !== local.replace(/\n/g, '')) { same = false; break; }
+  }
+  if (same) {
     console.log('ALREADY_PUSHED');
     process.exit(0);
   }

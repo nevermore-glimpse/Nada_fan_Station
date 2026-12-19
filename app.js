@@ -119,12 +119,23 @@ function bindImgFallback(imgEl, gameFolder, relPath) {
 
 /* ---------------- 资源列表同步 ---------------- */
 async function listGameFolders() {
-  // 1. 优先读 recourse/index.json（可选加速文件）
-  try {
-    const idx = await fetchWithFallback('recourse/index.json', { bust: true, timeout: 8000 });
-    if (idx && Array.isArray(idx.games) && idx.games.length) return idx.games.map(g => g.id || g);
-  } catch { /* 没有就扫描目录 */ }
-  // 2. 降级：GitHub Contents API 扫描 recourse 下的文件夹
+  // 并行取两路：镜像 index.json（快） + GitHub API 目录扫描（永远最新），合并去重
+  // 避免某些 CDN 长缓存导致新收录游戏迟迟不出现
+  const [idxRes, apiRes] = await Promise.allSettled([fetchIndexJson(), fetchApiFolders()]);
+  const set = new Set();
+  if (idxRes.status === 'fulfilled') idxRes.value.forEach(f => set.add(f));
+  if (apiRes.status === 'fulfilled') apiRes.value.forEach(f => set.add(f));
+  if (!set.size) throw new Error('list-folders-failed');
+  return [...set];
+}
+
+async function fetchIndexJson() {
+  const idx = await fetchWithFallback('recourse/index.json', { bust: true, timeout: 8000 });
+  if (idx && Array.isArray(idx.games) && idx.games.length) return idx.games.map(g => g.id || g);
+  return [];
+}
+
+async function fetchApiFolders() {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 12000);
   const res = await fetch(`${CONFIG.api}/contents/recourse?ref=${CONFIG.branch}&t=${Date.now()}`, {
@@ -140,7 +151,14 @@ async function listGameFolders() {
 async function loadGames() {
   const folders = await listGameFolders();
   const results = await Promise.allSettled(
-    folders.map(f => fetchWithFallback(`recourse/${f}/game.json`, { bust: true }))
+    folders.map(async f => {
+      // game.json 优先走 GitHub API（无 CDN 缓存，版本号永远最新），失败再用镜像
+      try {
+        return await fetchJsonViaApi(`recourse/${f}/game.json`);
+      } catch {
+        return fetchWithFallback(`recourse/${f}/game.json`, { bust: true });
+      }
+    })
   );
   const games = [];
   results.forEach((r, i) => {
