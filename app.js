@@ -8,6 +8,7 @@
 const CONFIG = {
   repo: 'nevermore-glimpse/Nada_fan_Station',
   branch: 'main',
+  author: '玛俐大小姐想让我告白',
   // 本地调试模式：加 ?local=1 参数时直接读本仓库相对路径（配合本地静态服务器）
   mirrors: location.search.includes('local') ? [p => p] : [
     p => `https://cdn.jsdelivr.net/gh/nevermore-glimpse/Nada_fan_Station@main/${p}`,
@@ -331,7 +332,7 @@ function renderMine() {
         <span style="font-size:11px;color:var(--text-light)">v1.0.0</span>
       </div>
     </div>
-    <p class="mine-foot">资源来自网络，仅供学习交流<br>请在体验后支持原作者 · Nada Fan Station</p>`;
+    <p class="mine-foot">呐喊同人站 · 作者 ${CONFIG.author}<br>资源来自网络，仅供学习交流<br>请在体验后支持原作者</p>`;
 }
 
 /* ---------------- 渲染：详情页 ---------------- */
