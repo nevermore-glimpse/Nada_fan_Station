@@ -1,0 +1,623 @@
+/* ============================================================
+   呐喊同人站 · App 逻辑
+   资源同步：GitHub 仓库 recourse/ 文件夹 → 每个游戏一个 game.json
+   更新机制：本地 localStorage 记录"已看版本"，启动自动刷新对比版本号，
+            有更新的游戏显示更新角标，进入详情页后清除角标
+   ============================================================ */
+
+const CONFIG = {
+  repo: 'nevermore-glimpse/Nada_fan_Station',
+  branch: 'main',
+  author: '玛俐大小姐想让我告白',
+  // 本地调试模式：加 ?local=1 参数时直接读本仓库相对路径（配合本地静态服务器）
+  mirrors: location.search.includes('local') ? [p => p] : [
+    p => `https://cdn.jsdelivr.net/gh/nevermore-glimpse/Nada_fan_Station@main/${p}`,
+    p => `https://fastly.jsdelivr.net/gh/nevermore-glimpse/Nada_fan_Station@main/${p}`,
+    p => `https://raw.githubusercontent.com/nevermore-glimpse/Nada_fan_Station/main/${p}`,
+  ],
+  api: 'https://api.github.com/repos/nevermore-glimpse/Nada_fan_Station',
+};
+
+const LS = {
+  seen: 'nada_seen_versions',      // {gameId: 已看过详情时的版本号}
+  cache: 'nada_games_cache',       // 上次成功拉取的游戏数据
+  fav: 'nada_favorites',           // 收藏 id 列表
+  init: 'nada_initialized',        // 首次安装标记（首装不显示更新角标）
+};
+
+/* ---------------- 存储工具 ---------------- */
+const store = {
+  get(k, def) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch { return def; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+
+/* ---------------- 网络工具 ---------------- */
+let preferredMirror = 0; // 记住本次会话可用的最快端点
+
+async function fetchWithFallback(path, { bust = false, timeout = 12000 } = {}) {
+  const urls = [];
+  const q = bust ? (path.includes('?') ? '&' : '?') + 't=' + Date.now() : '';
+  for (let i = 0; i < CONFIG.mirrors.length; i++) {
+    urls.push([(i + preferredMirror) % CONFIG.mirrors.length, CONFIG.mirrors[(i + preferredMirror) % CONFIG.mirrors.length](path) + q]);
+  }
+  for (const [idx, url] of urls) {
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), timeout);
+      const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
+      clearTimeout(timer);
+      if (!res.ok) continue;
+      preferredMirror = idx;
+      return await res.json();
+    } catch { /* 换下一个端点 */ }
+  }
+  throw new Error('all-mirrors-failed');
+}
+
+// 游戏封面/截图 URL（img 加载失败时自动换下一个端点）
+function assetUrl(gameFolder, relPath) {
+  return CONFIG.mirrors[preferredMirror](`recourse/${gameFolder}/${relPath}`);
+}
+function nextAssetUrl(gameFolder, relPath, failedIdx) {
+  const next = (failedIdx + 1) % CONFIG.mirrors.length;
+  return { url: CONFIG.mirrors[next](`recourse/${gameFolder}/${relPath}`), idx: next };
+}
+function bindImgFallback(imgEl, gameFolder, relPath) {
+  imgEl.dataset.mirror = preferredMirror;
+  imgEl.addEventListener('error', function handler() {
+    const cur = parseInt(imgEl.dataset.mirror || '0', 10);
+    if (cur >= CONFIG.mirrors.length - 1) { imgEl.removeEventListener('error', handler); return; }
+    const { url, idx } = nextAssetUrl(gameFolder, relPath, cur);
+    imgEl.dataset.mirror = idx;
+    imgEl.src = url;
+  });
+}
+
+/* ---------------- 资源列表同步 ---------------- */
+async function listGameFolders() {
+  // 1. 优先读 recourse/index.json（可选加速文件）
+  try {
+    const idx = await fetchWithFallback('recourse/index.json', { bust: true, timeout: 8000 });
+    if (idx && Array.isArray(idx.games) && idx.games.length) return idx.games.map(g => g.id || g);
+  } catch { /* 没有就扫描目录 */ }
+  // 2. 降级：GitHub Contents API 扫描 recourse 下的文件夹
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 12000);
+  const res = await fetch(`${CONFIG.api}/contents/recourse?ref=${CONFIG.branch}&t=${Date.now()}`, {
+    signal: ctrl.signal, cache: 'no-store',
+    headers: { 'Accept': 'application/vnd.github+json' },
+  });
+  clearTimeout(timer);
+  if (!res.ok) throw new Error('api-failed ' + res.status);
+  const list = await res.json();
+  return list.filter(x => x.type === 'dir').map(x => x.name);
+}
+
+async function loadGames() {
+  const folders = await listGameFolders();
+  const results = await Promise.allSettled(
+    folders.map(f => fetchWithFallback(`recourse/${f}/game.json`, { bust: true }))
+  );
+  const games = [];
+  results.forEach((r, i) => {
+    if (r.status === 'fulfilled' && r.value && r.value.id) {
+      games.push({ ...r.value, _folder: folders[i] });
+    }
+  });
+  if (!games.length) throw new Error('empty-games');
+  games.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+  return games;
+}
+
+/* ---------------- 更新检测 ---------------- */
+// 返回带 hasUpdate 标记的游戏数组
+function markUpdates(games) {
+  const seen = store.get(LS.seen, {});
+  return games.map(g => ({ ...g, hasUpdate: seen[g.id] !== undefined && seen[g.id] !== g.version }));
+}
+
+function seenCount(games) {
+  const seen = store.get(LS.seen, {});
+  return games.filter(g => seen[g.id] !== undefined && seen[g.id] !== g.version).length;
+}
+
+function openDetailClearsBadge(id, version) {
+  const seen = store.get(LS.seen, {});
+  seen[id] = version;
+  store.set(LS.seen, seen);
+}
+
+/* ---------------- 状态 ---------------- */
+const state = {
+  games: [],
+  filtered: [],
+  activeTag: '全部',
+  keyword: '',
+  loading: false,
+  loadError: false,
+  currentTab: 'home',
+};
+
+/* ---------------- DOM ---------------- */
+const $ = s => document.querySelector(s);
+const el = {
+  gameList: $('#game-list'),
+  homeState: $('#home-state'),
+  favList: $('#fav-list'),
+  favState: $('#fav-state'),
+  mineBody: $('#mine-body'),
+  tagChips: $('#tag-chips'),
+  searchInput: $('#search-input'),
+  updateBanner: $('#update-banner'),
+  updateBannerText: $('#update-banner-text'),
+  detail: $('#page-detail'),
+  detailScroll: $('#detail-scroll'),
+  detailBack: $('#detail-back'),
+  toast: $('#toast'),
+  pull: $('#pull-indicator'),
+  btnRefresh: $('#btn-refresh'),
+};
+
+/* ---------------- 图标片段 ---------------- */
+const ICONS = {
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',
+  update: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v3M12 16v3M5 12h3M16 12h3"/><circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none"/></svg>',
+  fav: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7.5-4.7-9.8-9.2C.7 8.9 2.3 5.5 5.6 5.1c2-.3 3.9.7 5 2.3H12c1.1-1.6 3-2.6 5-2.3 3.3.4 4.9 3.8 3.4 6.7C19.5 16.3 12 21 12 21z"/></svg>',
+  heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7.5-4.7-9.8-9.2C.7 8.9 2.3 5.5 5.6 5.1c2-.3 3.9.7 5 2.3H12c1.1-1.6 3-2.6 5-2.3 3.3.4 4.9 3.8 3.4 6.7C19.5 16.3 12 21 12 21z"/></svg>',
+  cloud: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 19a4.5 4.5 0 1 1 .4-8.98A6 6 0 0 1 18.6 8.2 4 4 0 0 1 18 19H6.5z"/><path d="M12 11v6M9.5 14.5L12 12l2.5 2.5"/></svg>',
+  copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
+  refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>',
+  broom: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 4l-7.5 7.5M11 13l-6.2 4.4a1 1 0 0 0 .2 1.7l3.4 1.4a1 1 0 0 0 1.2-.5L13 14"/><path d="M13 13l4-8 3 2-4 7.5"/></svg>',
+  github: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.56 9.56 0 0 1 5 0c1.91-1.3 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>',
+  info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M12 11v5"/></svg>',
+  box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>',
+  alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5h.01"/></svg>',
+};
+
+/* ---------------- 渲染：游戏卡片 ---------------- */
+function gameCardHTML(g, { showFav = true } = {}) {
+  const favs = store.get(LS.fav, []);
+  const faved = favs.includes(g.id);
+  const cover = g.cover ? assetUrl(g._folder, g.cover) : '';
+  return `
+  <article class="game-card" data-id="${g.id}">
+    ${g.hasUpdate ? `<span class="update-badge">${ICONS.update}更新</span>` : ''}
+    ${cover ? `<img class="game-cover" src="${cover}" alt="${g.title}封面" loading="lazy">` : `<div class="game-cover"></div>`}
+    <div class="game-card-main">
+      <h3 class="game-name">${g.title || g.id}</h3>
+      <div class="game-meta">
+        <span class="ver-badge">v${g.version || '1.0'}</span>
+        ${(g.tags || []).slice(0, 2).map(t => `<span class="game-tag">${t}</span>`).join('')}
+      </div>
+      <p class="game-desc">${g.description || ''}</p>
+    </div>
+    ${showFav ? `<button class="fav-btn ${faved ? 'faved' : ''}" data-fav="${g.id}" aria-label="收藏">${ICONS.fav}</button>` : ''}
+  </article>`;
+}
+
+function bindImgFallbacks(container) {
+  container.querySelectorAll('img.game-cover, .shots img').forEach(img => {
+    const folder = img.dataset.folder, path = img.dataset.path;
+    if (folder && path) bindImgFallback(img, folder, path);
+  });
+}
+
+// listEl/stateEl 传入容器；list 传入要渲染的数据（不传则用首页过滤结果 state.filtered）
+function renderGameList(listEl, stateEl, list, { showFav = true } = {}) {
+  if (state.loading && !state.games.length) {
+    listEl.innerHTML = '';
+    stateEl.innerHTML = `<div class="skel-card"></div><div class="skel-card" style="margin-top:14px"></div><div class="skel-card" style="margin-top:14px"></div>`;
+    return;
+  }
+  if (state.loadError) {
+    listEl.innerHTML = '';
+    stateEl.innerHTML = `
+      <div class="state-block">
+        <div class="state-ic error">${ICONS.alert}</div>
+        <p class="state-text">资源加载失败，请检查网络后重试</p>
+        <button class="state-retry" data-retry>重新加载</button>
+      </div>`;
+    return;
+  }
+  if (!list.length) {
+    listEl.innerHTML = '';
+    stateEl.innerHTML = `
+      <div class="state-block">
+        <div class="state-ic">${ICONS.box}</div>
+        <p class="state-text">${state.keyword ? '没有找到相关游戏' : '这里还没有内容'}</p>
+      </div>`;
+    return;
+  }
+  stateEl.innerHTML = '';
+  listEl.innerHTML = list.map(g => gameCardHTML(g, { showFav })).join('');
+  bindImgFallbacks(listEl);
+}
+
+/* ---------------- 渲染：首页过滤 chips ---------------- */
+function renderChips() {
+  const tags = new Set(['全部']);
+  state.games.forEach(g => (g.tags || []).forEach(t => tags.add(t)));
+  el.tagChips.innerHTML = [...tags].map(t =>
+    `<button class="chip ${state.activeTag === t ? 'on' : ''}" data-tag="${t}">${t}</button>`
+  ).join('');
+}
+
+function applyFilter() {
+  const kw = state.keyword.trim().toLowerCase();
+  state.filtered = markUpdates(state.games).filter(g => {
+    const tagOK = state.activeTag === '全部' || (g.tags || []).includes(state.activeTag);
+    const kwOK = !kw || (g.title || '').toLowerCase().includes(kw) || (g.tags || []).some(t => t.toLowerCase().includes(kw));
+    return tagOK && kwOK;
+  });
+}
+
+function renderHome() {
+  renderChips();
+  applyFilter();
+  renderGameList(el.gameList, el.homeState, state.filtered);
+  // 更新提示条
+  const n = seenCount(state.games);
+  if (n > 0) {
+    el.updateBanner.hidden = false;
+    el.updateBannerText.textContent = `有 ${n} 个游戏发布了新版本，快去看看吧`;
+  } else {
+    el.updateBanner.hidden = true;
+  }
+}
+
+function renderFavList() {
+  const favs = store.get(LS.fav, []);
+  const list = markUpdates(state.games).filter(g => favs.includes(g.id));
+  if (state.loadError && !state.games.length) {
+    el.favList.innerHTML = '';
+    el.favState.innerHTML = `
+      <div class="state-block">
+        <div class="state-ic error">${ICONS.alert}</div>
+        <p class="state-text">资源加载失败</p>
+        <button class="state-retry" data-retry>重新加载</button>
+      </div>`;
+    return;
+  }
+  if (!list.length) {
+    el.favList.innerHTML = '';
+    el.favState.innerHTML = `
+      <div class="state-block">
+        <div class="state-ic">${ICONS.heart}</div>
+        <p class="state-text">还没有收藏任何游戏</p>
+      </div>`;
+    return;
+  }
+  el.favState.innerHTML = '';
+  el.favList.innerHTML = list.map(g => gameCardHTML(g)).join('');
+  bindImgFallbacks(el.favList);
+}
+
+/* ---------------- 渲染：我的页 ---------------- */
+function renderMine() {
+  const total = state.games.length;
+  const favs = store.get(LS.fav, []).length;
+  const cacheTime = store.get(LS.cache, {}).fetchedAt;
+  el.mineBody.innerHTML = `
+    <div class="mine-hero">
+      <div class="mine-hero-title">呐喊同人站</div>
+      <div class="mine-hero-sub">分享宝可梦同人游戏 · 资源与 GitHub 仓库同步</div>
+      <div class="mine-stats">
+        <div class="mine-stat"><div class="mine-stat-num">${total}</div><div class="mine-stat-label">收录游戏</div></div>
+        <div class="mine-stat"><div class="mine-stat-num">${favs}</div><div class="mine-stat-label">我的收藏</div></div>
+        <div class="mine-stat"><div class="mine-stat-num">${seenCount(state.games)}</div><div class="mine-stat-label">待更新</div></div>
+      </div>
+    </div>
+    <div class="menu-group">
+      <button class="menu-row" data-action="refresh">
+        <span class="menu-ic" style="background:var(--primary-soft);color:var(--primary)">${ICONS.refresh}</span>
+        <span class="grow">检查资源更新</span>
+        <span style="font-size:11px;color:var(--text-light)">${cacheTime ? new Date(cacheTime).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' 同步' : ''}</span>
+        <svg class="menu-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+      <button class="menu-row" data-action="clear">
+        <span class="menu-ic" style="background:var(--warning-soft);color:var(--warning)">${ICONS.broom}</span>
+        <span class="grow">清除缓存与更新记录</span>
+        <svg class="menu-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+    <div class="menu-group">
+      <button class="menu-row" data-action="repo">
+        <span class="menu-ic" style="background:var(--surface-mute);color:var(--text-main)">${ICONS.github}</span>
+        <span class="grow">GitHub 仓库</span>
+        <svg class="menu-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+      <div class="menu-row" style="cursor:default">
+        <span class="menu-ic" style="background:var(--success-soft);color:var(--success)">${ICONS.info}</span>
+        <span class="grow">关于</span>
+        <span style="font-size:11px;color:var(--text-light)">v1.0.0</span>
+      </div>
+    </div>
+    <p class="mine-foot">呐喊同人站 · 作者 ${CONFIG.author}<br>资源来自网络，仅供学习交流<br>请在体验后支持原作者</p>`;
+}
+
+/* ---------------- 渲染：详情页 ---------------- */
+function renderDetail(g) {
+  const cover = g.cover ? assetUrl(g._folder, g.cover) : '';
+  el.detailScroll.innerHTML = `
+    <div class="detail-hero">
+      ${cover ? `<img src="${cover}" alt="${g.title}" data-folder="${g._folder}" data-path="${g.cover}">` : ''}
+      <div class="detail-hero-info">
+        <h2 class="detail-title">${g.title || g.id}</h2>
+        <p class="detail-subtitle">${g.subtitle || ''}</p>
+      </div>
+    </div>
+    <div class="detail-body">
+      <div class="detail-chips">
+        <span class="detail-chip hl">v${g.version || '1.0'}</span>
+        ${(g.tags || []).map(t => `<span class="detail-chip">${t}</span>`).join('')}
+      </div>
+
+      <div class="detail-section">
+        <h3 class="detail-section-title">简介</h3>
+        <div class="detail-card"><p class="detail-desc">${g.description || '暂无简介'}</p></div>
+      </div>
+
+      ${g.authors ? `
+      <div class="detail-section">
+        <h3 class="detail-section-title">作者</h3>
+        <div class="detail-card detail-authors">
+          ${g.authors.original ? `<div class="author-row"><span class="author-label">原作者</span><span>${g.authors.original}</span></div>` : ''}
+          ${g.authors.translation ? `<div class="author-row"><span class="author-label">汉化测试</span><span>${g.authors.translation}</span></div>` : ''}
+        </div>
+      </div>` : ''}
+
+      ${(g.features || []).length ? `
+      <div class="detail-section">
+        <h3 class="detail-section-title">游戏特色</h3>
+        <div class="detail-card feature-list">
+          ${g.features.map(f => `<div class="feature-row"><span class="feature-ic">${ICONS.check}</span><span>${f}</span></div>`).join('')}
+        </div>
+      </div>` : ''}
+
+      ${(g.images || []).length ? `
+      <div class="detail-section">
+        <h3 class="detail-section-title">游戏截图</h3>
+        <div class="shots">
+          ${g.images.map(p => `<img src="${assetUrl(g._folder, p)}" data-folder="${g._folder}" data-path="${p}" alt="截图" loading="lazy">`).join('')}
+        </div>
+      </div>` : ''}
+
+      <div class="detail-section">
+        <h3 class="detail-section-title">下载资源</h3>
+        <div class="dl-list">
+          ${(g.links || []).map(l => `
+          <div class="dl-row">
+            <span class="dl-ic">${ICONS.cloud}</span>
+            <div class="dl-main">
+              <div class="dl-name">${l.name || '网盘下载'}</div>
+              ${l.code ? `<div class="dl-code">提取码 <b>${l.code}</b> · 点击按钮自动复制</div>` : `<div class="dl-code">点击按钮打开下载页</div>`}
+            </div>
+            <button class="dl-btn ${l.code ? 'ghost' : ''}" data-dl="${l.url}" data-code="${l.code || ''}">${l.code ? '复制' : '打开'}</button>
+          </div>`).join('')}
+        </div>
+      </div>
+    </div>`;
+  bindImgFallbacks(el.detailScroll);
+}
+
+/* ---------------- 详情页打开/关闭（清除更新角标） ---------------- */
+function openDetail(id) {
+  const g = state.games.find(x => x.id === id);
+  if (!g) return;
+  // 打开详情页 = 用户已知晓此版本 → 记录版本号，角标消失
+  openDetailClearsBadge(id, g.version);
+  renderDetail(g);
+  el.detail.hidden = false;
+  requestAnimationFrame(() => el.detail.classList.add('open'));
+  el.detailScroll.scrollTop = 0;
+}
+
+function closeDetail() {
+  el.detail.classList.remove('open');
+  setTimeout(() => { el.detail.hidden = true; }, 300);
+  // 返回列表时重绘（清除角标）
+  renderHome();
+  renderFavList();
+}
+
+/* ---------------- 数据加载流程 ---------------- */
+async function refreshGames({ silent = false } = {}) {
+  if (!silent) {
+    state.loading = true;
+    if (state.currentTab === 'home') renderHome();
+    el.btnRefresh.classList.add('is-spinning');
+  }
+  try {
+    const games = await loadGames();
+    const isFirstRun = !store.get(LS.init, false);
+    state.games = games;
+    store.set(LS.cache, { games, fetchedAt: Date.now() });
+    // 首次安装：静默记录所有版本，不显示更新角标
+    if (isFirstRun) {
+      const seen = {};
+      games.forEach(g => { seen[g.id] = g.version; });
+      store.set(LS.seen, seen);
+      store.set(LS.init, true);
+    }
+    state.loadError = false;
+  } catch (e) {
+    // 拉取失败时回退到本地缓存
+    const cache = store.get(LS.cache, null);
+    if (cache && Array.isArray(cache.games) && cache.games.length) {
+      state.games = cache.games;
+      state.loadError = false;
+      if (!silent) toast('网络不佳，已展示缓存资源');
+    } else {
+      state.loadError = true;
+    }
+  } finally {
+    state.loading = false;
+    el.btnRefresh.classList.remove('is-spinning');
+    if (state.currentTab === 'home') renderHome();
+    if (state.currentTab === 'fav') renderFavList();
+    if (state.currentTab === 'mine') renderMine();
+  }
+}
+
+/* ---------------- Toast ---------------- */
+let toastTimer = null;
+function toast(msg) {
+  el.toast.textContent = msg;
+  el.toast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.toast.hidden = true; }, 2200);
+}
+
+function copyText(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+  }
+  return Promise.resolve(fallbackCopy(text));
+}
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.cssText = 'position:fixed;opacity:0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); } catch {}
+  document.body.removeChild(ta);
+}
+
+/* ---------------- Tab 切换 ---------------- */
+function switchTab(tab) {
+  state.currentTab = tab;
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + tab));
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === tab));
+  if (tab === 'home') renderHome();
+  if (tab === 'fav') renderFavList();
+  if (tab === 'mine') renderMine();
+}
+
+/* ---------------- 下拉刷新 ---------------- */
+let pullStartY = 0, pulling = false;
+document.addEventListener('touchstart', e => {
+  const body = document.querySelector('.page.active .page-body');
+  if (state.currentTab === 'home' && body && body.scrollTop <= 0 && !state.loading) {
+    pullStartY = e.touches[0].clientY;
+    pulling = true;
+  }
+}, { passive: true });
+document.addEventListener('touchmove', e => {
+  if (!pulling) return;
+  const dy = e.touches[0].clientY - pullStartY;
+  if (dy > 20 && dy < 140) el.pull.classList.add('show');
+}, { passive: true });
+document.addEventListener('touchend', () => {
+  if (!pulling) return;
+  pulling = false;
+  if (el.pull.classList.contains('show')) {
+    el.pull.classList.remove('show');
+    refreshGames({ silent: true }).then(() => toast('资源列表已刷新'));
+  }
+});
+
+/* ---------------- 事件绑定 ---------------- */
+// TabBar
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => switchTab(t.dataset.tab)));
+
+// 搜索
+el.searchInput.addEventListener('input', () => {
+  state.keyword = el.searchInput.value;
+  applyFilter();
+  renderGameList(el.gameList, el.homeState, state.filtered);
+});
+
+// chips（事件委托）
+el.tagChips.addEventListener('click', e => {
+  const chip = e.target.closest('.chip');
+  if (!chip) return;
+  state.activeTag = chip.dataset.tag;
+  renderHome();
+});
+
+// 列表点击：进详情 / 收藏 / 重试
+function bindListClick(listEl, stateEl) {
+  listEl.addEventListener('click', e => {
+    const favBtn = e.target.closest('[data-fav]');
+    if (favBtn) {
+      e.stopPropagation();
+      toggleFav(favBtn.dataset.fav);
+      return;
+    }
+    const card = e.target.closest('.game-card');
+    if (card) openDetail(card.dataset.id);
+  });
+  stateEl.addEventListener('click', e => {
+    if (e.target.closest('[data-retry]')) refreshGames();
+  });
+}
+bindListClick(el.gameList, el.homeState);
+bindListClick(el.favList, el.favState);
+
+function toggleFav(id) {
+  const favs = store.get(LS.fav, []);
+  const i = favs.indexOf(id);
+  if (i >= 0) { favs.splice(i, 1); toast('已取消收藏'); }
+  else { favs.push(id); toast('已加入收藏'); }
+  store.set(LS.fav, favs);
+  if (state.currentTab === 'home') renderGameList(el.gameList, el.homeState, state.filtered);
+  if (state.currentTab === 'fav') renderFavList();
+}
+
+// 详情页
+el.detailBack.addEventListener('click', closeDetail);
+
+// 详情页下载按钮（事件委托）
+el.detailScroll.addEventListener('click', e => {
+  const btn = e.target.closest('[data-dl]');
+  if (!btn) return;
+  const url = btn.dataset.dl, code = btn.dataset.code;
+  if (code) {
+    copyText(code).then(() => toast(`提取码 ${code} 已复制，正在打开网盘…`));
+    setTimeout(() => window.open(url, '_blank'), 400);
+  } else {
+    window.open(url, '_blank');
+  }
+});
+
+// 我的页（事件委托）
+el.mineBody.addEventListener('click', e => {
+  const row = e.target.closest('[data-action]');
+  if (!row) return;
+  const action = row.dataset.action;
+  if (action === 'refresh') {
+    toast('正在检查资源更新…');
+    refreshGames({ silent: true }).then(() => {
+      toast(seenCount(state.games) > 0 ? '发现新版本资源！' : '已是最新版本');
+    });
+  }
+  if (action === 'clear') {
+    localStorage.removeItem(LS.seen);
+    localStorage.removeItem(LS.cache);
+    localStorage.removeItem(LS.init);
+    toast('缓存已清除，下次启动将重新同步');
+    renderMine();
+  }
+  if (action === 'repo') {
+    window.open(`https://github.com/${CONFIG.repo}`, '_blank');
+  }
+});
+
+// 手动刷新按钮
+el.btnRefresh.addEventListener('click', () => {
+  refreshGames({ silent: true }).then(() => toast('资源列表已刷新'));
+});
+
+/* ---------------- 启动 ---------------- */
+// 先渲染本地缓存（秒开），再后台同步最新资源
+(function init() {
+  const cache = store.get(LS.cache, null);
+  if (cache && Array.isArray(cache.games) && cache.games.length) {
+    state.games = cache.games;
+  }
+  renderHome();
+  renderFavList();
+  renderMine();
+  refreshGames();
+})();

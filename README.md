@@ -13,6 +13,24 @@
 - **网盘下载**：详情页一键复制提取码并打开网盘链接
 - 多 CDN 端点自动降级（jsdelivr → fastly → raw → GitHub API），适配国内网络
 
+## 应用作者
+
+玛俐大小姐想让我告白
+
+## 安装包下载（Release）
+
+| 平台 | 文件 | 说明 |
+|---|---|---|
+| Windows | `NadaFanStation-Windows-v1.0.0.exe` | 便携单文件（pywebview + Edge WebView2），双击即用，无需安装 |
+| Android | `NadaFanStation-Android-v1.0.0.apk` | WebView 壳，Android 7.0+，内置 H5 离线兜底 |
+
+见本仓库 [Releases](https://github.com/nevermore-glimpse/Nada_fan_Station/releases)。
+
+## 双端源码
+
+- `desktop/` — Windows 桌面端（pywebview 壳），`build.bat` 一键打包便携 exe，见 `desktop/main.py`
+- `android/` — Android WebView 壳工程，无 Gradle 构建链（aapt2 + d8 + apksigner），见 `android/BUILD.md`
+
 ## 使用
 
 直接用浏览器打开 `index.html`，或部署到任意静态托管（推荐开启 GitHub Pages）。
