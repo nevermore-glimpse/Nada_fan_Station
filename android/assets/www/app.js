@@ -5,7 +5,7 @@
             有更新的游戏显示更新角标，进入详情页后清除角标
    ============================================================ */
 
-const APP_VERSION = '1.1.1'; // 应用自身版本号，与 GitHub Release tag 对应（v1.1.1）
+const APP_VERSION = '1.1.2'; // 应用自身版本号，与 GitHub Release tag 对应（v1.1.2）
 
 const CONFIG = {
   repo: 'nevermore-glimpse/Nada_fan_Station',
@@ -27,6 +27,7 @@ const LS = {
   cache: 'nada_games_cache',       // 上次成功拉取的游戏数据
   fav: 'nada_favorites',           // 收藏 id 列表
   init: 'nada_initialized',        // 首次安装标记（首装不显示更新角标）
+  theme: 'nada_theme',             // 'light' | 'dark'
 };
 
 /* ---------------- 存储工具 ---------------- */
@@ -230,6 +231,25 @@ function openDetailClearsBadge(id, version) {
   store.set(LS.seen, seen);
 }
 
+/* ---------------- 主题（白天 / 黑夜模式，持久化） ---------------- */
+function applyTheme(theme) {
+  const t = theme === 'dark' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = t;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = t === 'dark' ? '#0F1220' : '#7B61FF';
+}
+function currentTheme() {
+  return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+}
+function toggleTheme() {
+  const next = currentTheme() === 'dark' ? 'light' : 'dark';
+  applyTheme(next);
+  store.set(LS.theme, next);   // 持久化：重启应用保持上次选择的模式
+  return next;
+}
+// 尽早应用已保存的主题，避免启动闪白
+applyTheme(store.get(LS.theme, 'light'));
+
 /* ---------------- 状态 ---------------- */
 const state = {
   games: [],
@@ -276,6 +296,8 @@ const ICONS = {
   info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M12 11v5"/></svg>',
   box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>',
   alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5h.01"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
+  sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
 };
 
 /* ---------------- 渲染：游戏卡片 ---------------- */
@@ -415,6 +437,13 @@ function applyFilter() {
     const kwOK = !kw || (g.title || '').toLowerCase().includes(kw) || (g.tags || []).some(t => t.toLowerCase().includes(kw));
     return tagOK && kwOK;
   });
+  // 有更新（新收录/新版本）的游戏置顶，其余按更新时间倒序
+  state.filtered.sort((a, b) => {
+    const pa = (a.isNew || a.hasUpdate) ? 1 : 0;
+    const pb = (b.isNew || b.hasUpdate) ? 1 : 0;
+    if (pa !== pb) return pb - pa;
+    return (b.updatedAt || '').localeCompare(a.updatedAt || '');
+  });
 }
 
 function renderHome() {
@@ -474,6 +503,12 @@ function renderMine() {
       </div>
     </div>
     <div class="menu-group">
+      <button class="menu-row" data-action="theme">
+        <span class="menu-ic" style="background:var(--primary-soft);color:var(--primary)">${currentTheme() === 'dark' ? ICONS.sun : ICONS.moon}</span>
+        <span class="grow">${currentTheme() === 'dark' ? '切换为白天模式' : '切换为黑夜模式'}</span>
+        <span style="font-size:11px;color:var(--text-light)">${currentTheme() === 'dark' ? '黑夜' : '白天'}</span>
+        <svg class="menu-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
       <button class="menu-row" data-action="refresh">
         <span class="menu-ic" style="background:var(--primary-soft);color:var(--primary)">${ICONS.refresh}</span>
         <span class="grow">检查资源更新</span>
@@ -816,6 +851,11 @@ el.mineBody.addEventListener('click', async e => {
   const row = e.target.closest('[data-action]');
   if (!row) return;
   const action = row.dataset.action;
+  if (action === 'theme') {
+    const next = toggleTheme();
+    toast(next === 'dark' ? '已切换为黑夜模式' : '已切换为白天模式');
+    renderMine();
+  }
   if (action === 'refresh') {
     toast('正在检查资源更新…');
     refreshGames({ silent: true }).then(() => {

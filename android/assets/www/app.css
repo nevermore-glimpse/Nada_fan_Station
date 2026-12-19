@@ -34,6 +34,37 @@
   --shadow: 0 6px 20px rgba(46, 70, 130, 0.06);
 }
 
+/* ---------- 暗色模式（data-theme="dark"） ---------- */
+html[data-theme="dark"] {
+  --primary: #8B77FF;
+  --primary-soft: #2C2658;
+  --primary-deep: #6E56E8;
+  --primary-grad-1: #6E56E8;
+  --shadow-primary: 0 10px 26px rgba(0, 0, 0, 0.45);
+
+  --bg: #0F1220;
+  --card: #1A1F2E;
+  --text-main: #E8ECF4;
+  --text-sub: #98A2B8;
+  --text-light: #5F6A80;
+  --success: #3ED08B;
+  --warning: #FFB066;
+  --danger: #FF8080;
+  --success-soft: #142C22;
+  --warning-soft: #332714;
+  --danger-soft: #33201F;
+  --surface-mute: #232938;
+  --line: #232938;
+  --track: #2A3143;
+  --switch-off: #2A3143;
+
+  --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+html[data-theme="dark"] body { background: var(--bg); }
+html[data-theme="dark"] .detail-back { background: rgba(26, 31, 46, 0.9); }
+html[data-theme="dark"] #toast { background: rgba(232, 236, 244, 0.92); color: #1C2333; }
+html[data-theme="dark"] .mine-stat { background: rgba(255, 255, 255, 0.1); }
+
 * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
 html, body { height: 100%; }
@@ -170,6 +201,13 @@ img { display: block; }
   font-size: 11px; font-weight: 600;
   padding: 3px 9px; border-radius: var(--radius-pill);
   background: var(--danger-soft); color: var(--danger);
+}
+.update-badge.new { background: var(--primary-soft); color: var(--primary); }
+
+/* 图片 API 兜底加载中：隐藏裂图 alt 文字，显示中性底色 */
+.game-cover.img-loading, .shots img.img-loading, .detail-hero img.img-loading {
+  color: transparent;
+  background: var(--surface-mute);
 }
 .update-badge svg { width: 11px; height: 11px; }
 .fav-btn {
