@@ -69,7 +69,7 @@ const api = (method, path, body = null, attempt = 0) => {
 
 // 断点检测：关键文件内容全部一致才视为已推送
 try {
-  const KEYS = ['README.md', 'app.js'];
+  const KEYS = ['README.md', 'app.js', 'recourse/index.json'];
   let same = true;
   for (const k of KEYS) {
     const remote = api('GET', `/repos/${REPO}/contents/${k}?ref=${BRANCH}`);

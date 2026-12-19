@@ -1,6 +1,8 @@
 {
   "games": [
     { "id": "pokemon-dark-light" },
-    { "id": "pokemon-edge-rising" }
+    { "id": "pokemon-edge-rising" },
+    { "id": "pokemon-echo" },
+    { "id": "pokemon-gs-vitro" }
   ]
 }

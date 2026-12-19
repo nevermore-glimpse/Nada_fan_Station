@@ -1,0 +1,35 @@
+{
+  "id": "pokemon-gs-vitro",
+  "title": "宝可梦 GS水晶",
+  "subtitle": "Pokémon GS Vitro 开放世界重制版 汉化版",
+  "version": "1.0",
+  "updatedAt": "2026-12-19",
+  "tags": ["汉化", "RPG", "开放世界", "复刻"],
+  "cover": "images/cover.jpg",
+  "authors": {
+    "original": "Clara",
+    "translation": "麦麦0226、ベ断桥烟雨ミ"
+  },
+  "description": "《宝可梦 GS水晶》是《宝可梦水晶》的重制版，但采用了开放世界！再次享受城都地区，拥有扩展的宝可梦图鉴、新的超级进化和现代化机制，带来更佳的体验。",
+  "features": [
+    "探索一个开放世界的城都，拥有灵活的道馆进度",
+    "从扩展版图鉴中获得超过 350 种宝可梦",
+    "来自传奇 Z-A 的超级进化",
+    "为标志性城都宝可梦带来全新超级进化，包括巨兽、火爆兽和暴鳄",
+    "动态等级缩放让对手宝可梦随着队伍成长而充满挑战",
+    "道馆馆主有不同的队伍变体，普通训练家则有半随机的队伍",
+    "场域招式取代传统 HM，使宝可梦可以在战斗之外使用特殊能力",
+    "现代经验分享系统，同时为存储在 PC 中的宝可梦提供经验值",
+    "增强的宝可梦装备，带有遭遇列表和直接 PC 访问",
+    "冒险开始时可选 Nuzlocke 和随机模式",
+    "战斗加速模式、快速队伍治疗和随机道具，带来新鲜体验"
+  ],
+  "images": [
+    "images/shot-town.jpg",
+    "images/shot-battle.jpg"
+  ],
+  "links": [
+    { "name": "百度网盘", "url": "https://pan.baidu.com/s/1EWtSrM0fwT3Vs7KEcLlmkw?pwd=cyrr", "code": "cyrr" },
+    { "name": "夸克网盘", "url": "https://pan.quark.cn/s/48200c121379" }
+  ]
+}
