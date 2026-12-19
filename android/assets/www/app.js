@@ -5,6 +5,8 @@
             有更新的游戏显示更新角标，进入详情页后清除角标
    ============================================================ */
 
+const APP_VERSION = '1.1.1'; // 应用自身版本号，与 GitHub Release tag 对应（v1.1.1）
+
 const CONFIG = {
   repo: 'nevermore-glimpse/Nada_fan_Station',
   branch: 'main',
@@ -13,6 +15,8 @@ const CONFIG = {
   mirrors: location.search.includes('local') ? [p => p] : [
     p => `https://cdn.jsdelivr.net/gh/nevermore-glimpse/Nada_fan_Station@main/${p}`,
     p => `https://fastly.jsdelivr.net/gh/nevermore-glimpse/Nada_fan_Station@main/${p}`,
+    p => `https://gcore.jsdelivr.net/gh/nevermore-glimpse/Nada_fan_Station@main/${p}`,
+    p => `https://testingcf.jsdelivr.net/gh/nevermore-glimpse/Nada_fan_Station@main/${p}`,
     p => `https://raw.githubusercontent.com/nevermore-glimpse/Nada_fan_Station/main/${p}`,
   ],
   api: 'https://api.github.com/repos/nevermore-glimpse/Nada_fan_Station',
@@ -51,10 +55,64 @@ async function fetchWithFallback(path, { bust = false, timeout = 12000 } = {}) {
       return await res.json();
     } catch { /* 换下一个端点 */ }
   }
+  // 所有镜像失败 → GitHub Contents API 兜底（base64 解码）
+  try {
+    return await fetchJsonViaApi(path);
+  } catch { /* 全部失败 */ }
   throw new Error('all-mirrors-failed');
 }
 
-// 游戏封面/截图 URL（img 加载失败时自动换下一个端点）
+// 通过 GitHub API 读取仓库文件内容（JSON / 文本兜底通道）
+// ETag 条件请求：内容未变返回 304，直接用本地缓存，且 304 不计入 GitHub 限流配额
+const LS_ETAGS = 'nada_etags';
+async function fetchJsonViaApi(path) {
+  const etags = store.get(LS_ETAGS, {});
+  const headers = { 'Accept': 'application/vnd.github+json' };
+  if (etags[path]) headers['If-None-Match'] = etags[path];
+  const res = await fetch(`${CONFIG.api}/contents/${path}?ref=${CONFIG.branch}`, {
+    cache: 'no-store', headers,
+  });
+  if (res.status === 304) {
+    const cached = store.get('nada_apicache_' + path, null);
+    if (cached) return cached;
+    throw new Error('304-without-cache');
+  }
+  if (!res.ok) throw new Error('api-failed ' + res.status);
+  const j = await res.json();
+  if (j.encoding !== 'base64' || typeof j.content !== 'string') throw new Error('bad-api-content');
+  const bin = atob(j.content.replace(/\s/g, ''));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const parsed = JSON.parse(new TextDecoder('utf-8').decode(bytes));
+  const etag = res.headers.get('ETag');
+  if (etag) {
+    etags[path] = etag;
+    store.set(LS_ETAGS, etags);
+    store.set('nada_apicache_' + path, parsed);
+  }
+  return parsed;
+}
+
+// API 图片 data URI 会话级缓存（CDN 全挂时避免反复拉取同一张图）
+const apiImgCache = new Map();
+
+// 通过 GitHub API 把图片转 data URI（img 标签最终兜底，绕过一切 CDN 问题）
+async function apiImageToDataUri(gameFolder, relPath) {
+  const key = gameFolder + '/' + relPath;
+  if (apiImgCache.has(key)) return apiImgCache.get(key);
+  const res = await fetch(`${CONFIG.api}/contents/recourse/${gameFolder}/${relPath}?ref=${CONFIG.branch}`, {
+    cache: 'no-store', headers: { 'Accept': 'application/vnd.github+json' },
+  });
+  if (!res.ok) throw new Error('api-image-failed ' + res.status);
+  const j = await res.json();
+  if (typeof j.content !== 'string') throw new Error('bad-api-image');
+  const mime = /\.png$/i.test(relPath) ? 'image/png' : /\.gif$/i.test(relPath) ? 'image/gif' : 'image/jpeg';
+  const uri = `data:${mime};base64,${j.content.replace(/\s/g, '')}`;
+  apiImgCache.set(key, uri);
+  return uri;
+}
+
+// 游戏封面/截图 URL（img 加载失败时自动换下一个端点，最终走 API data URI）
 function assetUrl(gameFolder, relPath) {
   return CONFIG.mirrors[preferredMirror](`recourse/${gameFolder}/${relPath}`);
 }
@@ -66,21 +124,51 @@ function bindImgFallback(imgEl, gameFolder, relPath) {
   imgEl.dataset.mirror = preferredMirror;
   imgEl.addEventListener('error', function handler() {
     const cur = parseInt(imgEl.dataset.mirror || '0', 10);
-    if (cur >= CONFIG.mirrors.length - 1) { imgEl.removeEventListener('error', handler); return; }
-    const { url, idx } = nextAssetUrl(gameFolder, relPath, cur);
-    imgEl.dataset.mirror = idx;
-    imgEl.src = url;
+    const rel = `recourse/${gameFolder}/${relPath}`;
+    // 1. 还有下一个镜像 → 换端点
+    if (cur < CONFIG.mirrors.length - 1) {
+      const { url, idx } = nextAssetUrl(gameFolder, relPath, cur);
+      imgEl.dataset.mirror = idx;
+      imgEl.src = url;
+      return;
+    }
+    // 2. 镜像全挂 → weserv 图片代理（不占 GitHub API 限流配额）
+    if (!imgEl.dataset.weserv) {
+      imgEl.dataset.weserv = '1';
+      imgEl.classList.add('img-loading');
+      imgEl.src = `https://images.weserv.nl/?url=raw.githubusercontent.com/nevermore-glimpse/Nada_fan_Station/main/${rel}&w=720`;
+      return;
+    }
+    // 3. 代理也挂 → GitHub API 转 data URI（受限于 60 次/小时，最后手段，只试一次）
+    imgEl.removeEventListener('error', handler);
+    if (imgEl.dataset.apiTried) return;
+    imgEl.dataset.apiTried = '1';
+    imgEl.classList.add('img-loading');
+    apiImageToDataUri(gameFolder, relPath)
+      .then(uri => { imgEl.src = uri; imgEl.classList.remove('img-loading'); })
+      .catch(() => imgEl.classList.remove('img-loading'));
   });
 }
 
 /* ---------------- 资源列表同步 ---------------- */
 async function listGameFolders() {
-  // 1. 优先读 recourse/index.json（可选加速文件）
-  try {
-    const idx = await fetchWithFallback('recourse/index.json', { bust: true, timeout: 8000 });
-    if (idx && Array.isArray(idx.games) && idx.games.length) return idx.games.map(g => g.id || g);
-  } catch { /* 没有就扫描目录 */ }
-  // 2. 降级：GitHub Contents API 扫描 recourse 下的文件夹
+  // 并行取两路：镜像 index.json（快） + GitHub API 目录扫描（永远最新），合并去重
+  // 避免某些 CDN 长缓存导致新收录游戏迟迟不出现
+  const [idxRes, apiRes] = await Promise.allSettled([fetchIndexJson(), fetchApiFolders()]);
+  const set = new Set();
+  if (idxRes.status === 'fulfilled') idxRes.value.forEach(f => set.add(f));
+  if (apiRes.status === 'fulfilled') apiRes.value.forEach(f => set.add(f));
+  if (!set.size) throw new Error('list-folders-failed');
+  return [...set];
+}
+
+async function fetchIndexJson() {
+  const idx = await fetchWithFallback('recourse/index.json', { bust: true, timeout: 8000 });
+  if (idx && Array.isArray(idx.games) && idx.games.length) return idx.games.map(g => g.id || g);
+  return [];
+}
+
+async function fetchApiFolders() {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 12000);
   const res = await fetch(`${CONFIG.api}/contents/recourse?ref=${CONFIG.branch}&t=${Date.now()}`, {
@@ -96,7 +184,18 @@ async function listGameFolders() {
 async function loadGames() {
   const folders = await listGameFolders();
   const results = await Promise.allSettled(
-    folders.map(f => fetchWithFallback(`recourse/${f}/game.json`, { bust: true }))
+    folders.map(async f => {
+      // 本地调试模式直接读相对路径
+      if (location.search.includes('local')) {
+        return fetchWithFallback(`recourse/${f}/game.json`, { bust: true });
+      }
+      // game.json 优先走 GitHub API（ETag 条件请求：无变化 304 零流量零限流消耗），失败再用镜像
+      try {
+        return await fetchJsonViaApi(`recourse/${f}/game.json`);
+      } catch {
+        return fetchWithFallback(`recourse/${f}/game.json`, { bust: true });
+      }
+    })
   );
   const games = [];
   results.forEach((r, i) => {
@@ -113,12 +212,16 @@ async function loadGames() {
 // 返回带 hasUpdate 标记的游戏数组
 function markUpdates(games) {
   const seen = store.get(LS.seen, {});
-  return games.map(g => ({ ...g, hasUpdate: seen[g.id] !== undefined && seen[g.id] !== g.version }));
+  return games.map(g => ({
+    ...g,
+    isNew: seen[g.id] === undefined,                                          // 新收录的游戏
+    hasUpdate: seen[g.id] !== undefined && seen[g.id] !== g.version,          // 版本号变化的游戏
+  }));
 }
 
 function seenCount(games) {
   const seen = store.get(LS.seen, {});
-  return games.filter(g => seen[g.id] !== undefined && seen[g.id] !== g.version).length;
+  return games.filter(g => seen[g.id] === undefined || seen[g.id] !== g.version).length;
 }
 
 function openDetailClearsBadge(id, version) {
@@ -136,6 +239,7 @@ const state = {
   loading: false,
   loadError: false,
   currentTab: 'home',
+  appUpdate: null,   // {version, url, name} 应用自身有新版本时
 };
 
 /* ---------------- DOM ---------------- */
@@ -181,8 +285,8 @@ function gameCardHTML(g, { showFav = true } = {}) {
   const cover = g.cover ? assetUrl(g._folder, g.cover) : '';
   return `
   <article class="game-card" data-id="${g.id}">
-    ${g.hasUpdate ? `<span class="update-badge">${ICONS.update}更新</span>` : ''}
-    ${cover ? `<img class="game-cover" src="${cover}" alt="${g.title}封面" loading="lazy">` : `<div class="game-cover"></div>`}
+    ${g.isNew ? `<span class="update-badge new">${ICONS.update}新</span>` : (g.hasUpdate ? `<span class="update-badge">${ICONS.update}更新</span>` : '')}
+    ${cover ? `<img class="game-cover" src="${cover}" alt="${g.title}封面" crossorigin="anonymous" data-folder="${g._folder}" data-path="${g.cover}" loading="lazy">` : `<div class="game-cover"></div>`}
     <div class="game-card-main">
       <h3 class="game-name">${g.title || g.id}</h3>
       <div class="game-meta">
@@ -195,11 +299,73 @@ function gameCardHTML(g, { showFav = true } = {}) {
   </article>`;
 }
 
+/* ---------------- IndexedDB 图片持久缓存 ----------------
+   键 = 游戏文件夹/图片路径 + updatedAt：版本不变直接用本地缓存零网络加载，
+   只有资源更新（updatedAt/版本变化）才重新拉取 */
+let _idbPromise = null;
+function idb() {
+  if (!_idbPromise) {
+    _idbPromise = new Promise((resolve, reject) => {
+      const req = indexedDB.open('nada_img_cache', 1);
+      req.onupgradeneeded = () => req.result.createObjectStore('img');
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  return _idbPromise;
+}
+async function idbGet(key) {
+  try {
+    const db = await idb();
+    return await new Promise(r => {
+      const t = db.transaction('img').objectStore('img').get(key);
+      t.onsuccess = () => r(t.result || null);
+      t.onerror = () => r(null);
+    });
+  } catch { return null; }
+}
+async function idbPut(key, blob) {
+  try {
+    const db = await idb();
+    await new Promise(r => {
+      const t = db.transaction('img', 'readwrite');
+      t.objectStore('img').put(blob, key);
+      t.oncomplete = () => r();
+      t.onerror = () => r();
+    });
+  } catch { /* 缓存失败不影响功能 */ }
+}
+
 function bindImgFallbacks(container) {
-  container.querySelectorAll('img.game-cover, .shots img').forEach(img => {
-    const folder = img.dataset.folder, path = img.dataset.path;
-    if (folder && path) bindImgFallback(img, folder, path);
+  container.querySelectorAll('img.game-cover, .shots img, .detail-hero img').forEach(img => hydrateImage(img));
+}
+
+// 图片水合：先查 IndexedDB 缓存（按版本），命中零网络加载；未命中走降级链并在成功后写缓存
+async function hydrateImage(img) {
+  const folder = img.dataset.folder, relPath = img.dataset.path;
+  if (!folder || !relPath) return;
+  const g = state.games.find(x => x._folder === folder);
+  const key = `${folder}/${relPath}|${(g && (g.updatedAt || g.version)) || ''}`;
+  const cached = await idbGet(key);
+  if (cached) {
+    img.src = URL.createObjectURL(cached);
+    return;
+  }
+  // 成功加载（无论来自哪个端点）后转 blob 写入缓存
+  img.addEventListener('load', function onOk() {
+    img.removeEventListener('load', onOk);
+    if (!img.naturalWidth) return;
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      canvas.getContext('2d').drawImage(img, 0, 0);
+      const type = /\.png$/i.test(relPath) ? 'image/png' : 'image/jpeg';
+      canvas.toBlob(async blob => { if (blob && blob.size < 500000) await idbPut(key, blob); }, type, 0.85);
+    } catch { /* 画布污染等异常忽略 */ }
   });
+  // 走多级降级链
+  bindImgFallback(img, folder, relPath);
 }
 
 // listEl/stateEl 传入容器；list 传入要渲染的数据（不传则用首页过滤结果 state.filtered）
@@ -319,7 +485,21 @@ function renderMine() {
         <span class="grow">清除缓存与更新记录</span>
         <svg class="menu-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
       </button>
+      <button class="menu-row" data-action="appupdate">
+        <span class="menu-ic" style="background:var(--primary-soft);color:var(--primary)">${ICONS.update}</span>
+        <span class="grow">检查应用更新</span>
+        ${state.appUpdate ? '<span class="ver-badge" style="background:var(--danger-soft);color:var(--danger)">有新版</span>' : ''}
+        <svg class="menu-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
     </div>
+    ${state.appUpdate ? `
+    <button class="menu-group app-update-card" data-action="goto-release">
+      <div class="menu-row" style="height:auto;padding:12px 14px;display:block;cursor:pointer">
+        <div style="font-size:14px;font-weight:600;color:var(--danger)">发现新版本 v${state.appUpdate.version}</div>
+        <div style="font-size:12px;color:var(--text-sub);margin-top:3px">${state.appUpdate.name || '点击前往下载最新安装包'}（当前 v${APP_VERSION}）</div>
+        <div style="margin-top:10px;display:inline-block;padding:7px 18px;border-radius:999px;background:var(--primary);color:#fff;font-size:13px;font-weight:600">去下载</div>
+      </div>
+    </button>` : ''}
     <div class="menu-group">
       <button class="menu-row" data-action="repo">
         <span class="menu-ic" style="background:var(--surface-mute);color:var(--text-main)">${ICONS.github}</span>
@@ -329,10 +509,39 @@ function renderMine() {
       <div class="menu-row" style="cursor:default">
         <span class="menu-ic" style="background:var(--success-soft);color:var(--success)">${ICONS.info}</span>
         <span class="grow">关于</span>
-        <span style="font-size:11px;color:var(--text-light)">v1.0.0</span>
+        <span style="font-size:11px;color:var(--text-light)">v${APP_VERSION} · ${CONFIG.author}</span>
       </div>
     </div>
     <p class="mine-foot">呐喊同人站 · 作者 ${CONFIG.author}<br>资源来自网络，仅供学习交流<br>请在体验后支持原作者</p>`;
+}
+
+/* ---------------- 应用更新检查（软件自身，非资源） ---------------- */
+function cmpVersion(a, b) {
+  const pa = String(a).split('.').map(Number), pb = String(b).split('.').map(Number);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const x = pa[i] || 0, y = pb[i] || 0;
+    if (x !== y) return x - y;
+  }
+  return 0;
+}
+
+async function checkAppUpdate() {
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 12000);
+    const res = await fetch(`${CONFIG.api}/releases/latest`, {
+      signal: ctrl.signal, cache: 'no-store',
+      headers: { 'Accept': 'application/vnd.github+json' },
+    });
+    clearTimeout(timer);
+    if (!res.ok) throw new Error('release-api-failed ' + res.status);
+    const j = await res.json();
+    const latest = String(j.tag_name || '').replace(/^v/i, '');
+    if (latest && cmpVersion(latest, APP_VERSION) > 0) {
+      return { version: latest, url: j.html_url, name: j.name || '' };
+    }
+  } catch { /* 网络问题当作无更新处理 */ }
+  return null;
 }
 
 /* ---------------- 渲染：详情页 ---------------- */
@@ -340,7 +549,7 @@ function renderDetail(g) {
   const cover = g.cover ? assetUrl(g._folder, g.cover) : '';
   el.detailScroll.innerHTML = `
     <div class="detail-hero">
-      ${cover ? `<img src="${cover}" alt="${g.title}" data-folder="${g._folder}" data-path="${g.cover}">` : ''}
+      ${cover ? `<img src="${cover}" alt="${g.title}" crossorigin="anonymous" data-folder="${g._folder}" data-path="${g.cover}">` : ''}
       <div class="detail-hero-info">
         <h2 class="detail-title">${g.title || g.id}</h2>
         <p class="detail-subtitle">${g.subtitle || ''}</p>
@@ -378,7 +587,7 @@ function renderDetail(g) {
       <div class="detail-section">
         <h3 class="detail-section-title">游戏截图</h3>
         <div class="shots">
-          ${g.images.map(p => `<img src="${assetUrl(g._folder, p)}" data-folder="${g._folder}" data-path="${p}" alt="截图" loading="lazy">`).join('')}
+          ${g.images.map(p => `<img src="${assetUrl(g._folder, p)}" crossorigin="anonymous" data-folder="${g._folder}" data-path="${p}" alt="截图" loading="lazy">`).join('')}
         </div>
       </div>` : ''}
 
@@ -400,7 +609,7 @@ function renderDetail(g) {
   bindImgFallbacks(el.detailScroll);
 }
 
-/* ---------------- 详情页打开/关闭（清除更新角标） ---------------- */
+/* ---------------- 详情页打开/关闭（清除更新角标 + 返回键支持） ---------------- */
 function openDetail(id) {
   const g = state.games.find(x => x.id === id);
   if (!g) return;
@@ -410,15 +619,36 @@ function openDetail(id) {
   el.detail.hidden = false;
   requestAnimationFrame(() => el.detail.classList.add('open'));
   el.detailScroll.scrollTop = 0;
+  // 写入一条历史记录：手机/浏览器返回键会触发 popstate 关闭详情页回到列表，
+  // 而不是直接退出应用（详情页只是覆盖层，没有这条记录时返回即离开页面）
+  if (!history.state || !history.state.detail) {
+    history.pushState({ detail: true }, '', location.href);
+  }
 }
 
-function closeDetail() {
+// 仅做视觉关闭（popstate 到来时由历史记录直接消费，不再回退历史）
+function closeDetailVisual() {
   el.detail.classList.remove('open');
   setTimeout(() => { el.detail.hidden = true; }, 300);
   // 返回列表时重绘（清除角标）
   renderHome();
   renderFavList();
 }
+
+function closeDetail() {
+  // 历史栈里还有详情页记录 → 先 history.back()，由 popstate 统一走 closeDetailVisual，
+  // 保证历史栈干净（否则连按两次返回才能退出应用）
+  if (history.state && history.state.detail) {
+    history.back();
+    return;
+  }
+  closeDetailVisual();
+}
+
+// 系统返回键 / 浏览器后退：详情页开着 → 关闭详情页而非退出应用
+window.addEventListener('popstate', () => {
+  if (!el.detail.hidden) closeDetailVisual();
+});
 
 /* ---------------- 数据加载流程 ---------------- */
 async function refreshGames({ silent = false } = {}) {
@@ -582,7 +812,7 @@ el.detailScroll.addEventListener('click', e => {
 });
 
 // 我的页（事件委托）
-el.mineBody.addEventListener('click', e => {
+el.mineBody.addEventListener('click', async e => {
   const row = e.target.closest('[data-action]');
   if (!row) return;
   const action = row.dataset.action;
@@ -599,6 +829,20 @@ el.mineBody.addEventListener('click', e => {
     toast('缓存已清除，下次启动将重新同步');
     renderMine();
   }
+  if (action === 'appupdate') {
+    toast('正在检查应用更新…');
+    const upd = await checkAppUpdate();
+    if (upd) {
+      state.appUpdate = upd;
+      toast(`发现新版本 v${upd.version}！`);
+      if (state.currentTab === 'mine') renderMine();
+    } else {
+      toast(`已是最新版本（v${APP_VERSION}）`);
+    }
+  }
+  if (action === 'goto-release') {
+    if (state.appUpdate) window.open(state.appUpdate.url, '_blank');
+  }
   if (action === 'repo') {
     window.open(`https://github.com/${CONFIG.repo}`, '_blank');
   }
@@ -612,6 +856,8 @@ el.btnRefresh.addEventListener('click', () => {
 /* ---------------- 启动 ---------------- */
 // 先渲染本地缓存（秒开），再后台同步最新资源
 (function init() {
+  // 刷新后 history.state 会保留：若残留详情页标记则清掉，避免返回键逻辑错乱
+  if (history.state && history.state.detail) history.replaceState(null, '', location.href);
   const cache = store.get(LS.cache, null);
   if (cache && Array.isArray(cache.games) && cache.games.length) {
     state.games = cache.games;
@@ -620,4 +866,11 @@ el.btnRefresh.addEventListener('click', () => {
   renderFavList();
   renderMine();
   refreshGames();
+  // 启动时静默检查一次应用自身更新（非阻塞，不影响资源同步）
+  checkAppUpdate().then(upd => {
+    if (upd) {
+      state.appUpdate = upd;
+      if (state.currentTab === 'mine') renderMine();
+    }
+  });
 })();

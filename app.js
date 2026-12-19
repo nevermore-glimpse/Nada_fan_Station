@@ -609,7 +609,7 @@ function renderDetail(g) {
   bindImgFallbacks(el.detailScroll);
 }
 
-/* ---------------- 详情页打开/关闭（清除更新角标） ---------------- */
+/* ---------------- 详情页打开/关闭（清除更新角标 + 返回键支持） ---------------- */
 function openDetail(id) {
   const g = state.games.find(x => x.id === id);
   if (!g) return;
@@ -619,15 +619,36 @@ function openDetail(id) {
   el.detail.hidden = false;
   requestAnimationFrame(() => el.detail.classList.add('open'));
   el.detailScroll.scrollTop = 0;
+  // 写入一条历史记录：手机/浏览器返回键会触发 popstate 关闭详情页回到列表，
+  // 而不是直接退出应用（详情页只是覆盖层，没有这条记录时返回即离开页面）
+  if (!history.state || !history.state.detail) {
+    history.pushState({ detail: true }, '', location.href);
+  }
 }
 
-function closeDetail() {
+// 仅做视觉关闭（popstate 到来时由历史记录直接消费，不再回退历史）
+function closeDetailVisual() {
   el.detail.classList.remove('open');
   setTimeout(() => { el.detail.hidden = true; }, 300);
   // 返回列表时重绘（清除角标）
   renderHome();
   renderFavList();
 }
+
+function closeDetail() {
+  // 历史栈里还有详情页记录 → 先 history.back()，由 popstate 统一走 closeDetailVisual，
+  // 保证历史栈干净（否则连按两次返回才能退出应用）
+  if (history.state && history.state.detail) {
+    history.back();
+    return;
+  }
+  closeDetailVisual();
+}
+
+// 系统返回键 / 浏览器后退：详情页开着 → 关闭详情页而非退出应用
+window.addEventListener('popstate', () => {
+  if (!el.detail.hidden) closeDetailVisual();
+});
 
 /* ---------------- 数据加载流程 ---------------- */
 async function refreshGames({ silent = false } = {}) {
@@ -835,6 +856,8 @@ el.btnRefresh.addEventListener('click', () => {
 /* ---------------- 启动 ---------------- */
 // 先渲染本地缓存（秒开），再后台同步最新资源
 (function init() {
+  // 刷新后 history.state 会保留：若残留详情页标记则清掉，避免返回键逻辑错乱
+  if (history.state && history.state.detail) history.replaceState(null, '', location.href);
   const cache = store.get(LS.cache, null);
   if (cache && Array.isArray(cache.games) && cache.games.length) {
     state.games = cache.games;
