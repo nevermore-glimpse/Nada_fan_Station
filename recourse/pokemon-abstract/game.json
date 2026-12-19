@@ -1,0 +1,41 @@
+{
+  "id": "pokemon-abstract",
+  "title": "宝可梦 抽象",
+  "subtitle": "Pokémon Abstract 汉化版",
+  "version": "1.10",
+  "updatedAt": "2026-12-19",
+  "tags": [
+    "汉化",
+    "RPG",
+    "开放世界"
+  ],
+  "cover": "images/cover.jpg",
+  "images": [
+    "images/shot-1.jpg",
+    "images/shot-2.jpg"
+  ],
+  "links": [
+    {
+      "name": "夸克网盘",
+      "url": "https://pan.quark.cn/s/838aa134a987"
+    },
+    {
+      "name": "百度网盘",
+      "url": "https://pan.baidu.com/s/1gtRDbkpzpA4LFyGIz-LkRw?pwd=r9yh",
+      "code": "r9yh"
+    }
+  ],
+  "authors": {
+    "original": "Nandthesword",
+    "translation": "阿省"
+  },
+  "description": "欢迎来到韦洛斯地区！Velos 支持着多样的文化与景观。由于其多样性，该地区被划分为四个省份（宁静、纷争、屠杀和活力），每个省份都有独特的差异和冲突。是时候走出未知了！探索新区域，挑战 Velos 道馆挑战，发现新宝可梦，并在悠闲时光里结识拥有全新视角的人！",
+  "features": [
+    "完全开放世界区域：11 个定居点、28 个野外区域、4 个省份",
+    "可任意顺序进行的道馆/剧情活动",
+    "18 只新宝可梦、8 个新超级进化、新地图块",
+    "完全自定义界面",
+    "等级缩放与难度模式",
+    "HM 道具可解锁新区域，完整的故事"
+  ]
+}

@@ -2,9 +2,14 @@
   "id": "pokemon-edge-rising",
   "title": "宝可梦 边缘崛起：复仇",
   "subtitle": "Pokémon Edge Rising: Revenge 汉化版",
-  "version": "1.0",
+  "version": "2.0",
   "updatedAt": "2026-12-19",
-  "tags": ["汉化", "RPG", "Fakemon", "剧情向"],
+  "tags": [
+    "汉化",
+    "RPG",
+    "Fakemon",
+    "剧情向"
+  ],
   "cover": "images/cover.jpg",
   "authors": {
     "original": "Mak",
@@ -34,7 +39,14 @@
     "images/shot-battle.jpg"
   ],
   "links": [
-    { "name": "百度网盘", "url": "https://pan.baidu.com/s/1P4t1wOIWt5Qzi4U5PCb_Ag?pwd=ju66", "code": "ju66" },
-    { "name": "夸克网盘", "url": "https://pan.quark.cn/s/67459de9e24e" }
+    {
+      "name": "百度网盘",
+      "url": "https://pan.baidu.com/s/1P4t1wOIWt5Qzi4U5PCb_Ag?pwd=ju66",
+      "code": "ju66"
+    },
+    {
+      "name": "夸克网盘",
+      "url": "https://pan.quark.cn/s/67459de9e24e"
+    }
   ]
 }

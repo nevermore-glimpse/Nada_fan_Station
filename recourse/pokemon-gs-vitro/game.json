@@ -2,9 +2,14 @@
   "id": "pokemon-gs-vitro",
   "title": "宝可梦 GS水晶",
   "subtitle": "Pokémon GS Vitro 开放世界重制版 汉化版",
-  "version": "1.0",
+  "version": "1.2.3",
   "updatedAt": "2026-12-19",
-  "tags": ["汉化", "RPG", "开放世界", "复刻"],
+  "tags": [
+    "汉化",
+    "RPG",
+    "开放世界",
+    "复刻"
+  ],
   "cover": "images/cover.jpg",
   "authors": {
     "original": "Clara",
@@ -29,7 +34,14 @@
     "images/shot-battle.jpg"
   ],
   "links": [
-    { "name": "百度网盘", "url": "https://pan.baidu.com/s/1EWtSrM0fwT3Vs7KEcLlmkw?pwd=cyrr", "code": "cyrr" },
-    { "name": "夸克网盘", "url": "https://pan.quark.cn/s/48200c121379" }
+    {
+      "name": "百度网盘",
+      "url": "https://pan.baidu.com/s/1EWtSrM0fwT3Vs7KEcLlmkw?pwd=cyrr",
+      "code": "cyrr"
+    },
+    {
+      "name": "夸克网盘",
+      "url": "https://pan.quark.cn/s/48200c121379"
+    }
   ]
 }

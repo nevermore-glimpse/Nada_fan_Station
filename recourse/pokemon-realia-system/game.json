@@ -1,0 +1,46 @@
+{
+  "id": "pokemon-realia-system",
+  "title": "宝可梦 真谊系统",
+  "subtitle": "Pokémon Realia System 汉化版",
+  "version": "4.1",
+  "updatedAt": "2026-12-19",
+  "tags": [
+    "汉化",
+    "RPG",
+    "原创",
+    "剧情向"
+  ],
+  "cover": "images/cover.jpg",
+  "images": [
+    "images/shot-1.jpg",
+    "images/shot-2.jpg",
+    "images/shot-3.jpg",
+    "images/shot-4.jpg",
+    "images/shot-5.jpg",
+    "images/shot-6.jpg"
+  ],
+  "links": [
+    {
+      "name": "夸克网盘",
+      "url": "https://pan.quark.cn/s/5013131a3d9d"
+    },
+    {
+      "name": "百度网盘",
+      "url": "https://pan.baidu.com/s/1ahJBkKTfZkSt4HDCptYclw?pwd=r78u",
+      "code": "r78u"
+    }
+  ],
+  "authors": {
+    "original": "Elena Vidad、Maxewenx"
+  },
+  "description": "在埃索特里亚地区中，你作为被选中的主角，踏上收集 8 枚徽章的必经之路，并与备受尊敬的宝可梦联盟冠军对决。然而随着旅程展开，一个神秘派系浮现，他们的目标笼罩在谜团之中：在训练家与宝可梦之间建立人工羁绊。这引发了一个挥之不去的问题——这样的尝试是否值得被拥抱？在梅蒂斯公司调查过程中，探索神秘的 Realidea 系统的深处，引导你和新结识的伙伴们穿越一个濒临变革的世界。准备好迎接一场挑战现实本身的沉浸式冒险吧。",
+  "features": [
+    "原创初始宝可梦和新的传说宝可梦，一些地区形态",
+    "动画战斗精灵，简洁的战斗界面",
+    "新增角色拥有专属立绘照",
+    "通过完成冒险任务可以获得大量次要内容，通关后解锁更重要的任务",
+    "8 个道馆徽章与宝可梦联盟",
+    "丰富的生活质量功能：加速、对话跳过、备份保存、进化方法查询、队伍菜单中的性格变化等",
+    "玩家提示：翡翠市右进翡翠森林前务必先存档（剧情战对方有 50 级勇士雄鹰）；游戏会时不时顿一下"
+  ]
+}

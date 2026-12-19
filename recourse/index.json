@@ -1,8 +1,70 @@
 {
   "games": [
-    { "id": "pokemon-dark-light" },
-    { "id": "pokemon-edge-rising" },
-    { "id": "pokemon-echo" },
-    { "id": "pokemon-gs-vitro" }
+    {
+      "id": "pokemon-dark-light"
+    },
+    {
+      "id": "pokemon-edge-rising"
+    },
+    {
+      "id": "pokemon-echo"
+    },
+    {
+      "id": "pokemon-gs-vitro"
+    },
+    {
+      "id": "pokemon-abstract"
+    },
+    {
+      "id": "pokemon-amethyst"
+    },
+    {
+      "id": "pokemon-crystal-body"
+    },
+    {
+      "id": "pokemon-dark-rising-remake"
+    },
+    {
+      "id": "pokemon-endless-sands"
+    },
+    {
+      "id": "pokemon-eternal-emerald"
+    },
+    {
+      "id": "pokemon-giovannis-origin"
+    },
+    {
+      "id": "pokemon-hydro-bliss"
+    },
+    {
+      "id": "pokemon-infinite-fusion"
+    },
+    {
+      "id": "pokemon-insurgence"
+    },
+    {
+      "id": "pokemon-lethal-cycle"
+    },
+    {
+      "id": "pokemon-opal"
+    },
+    {
+      "id": "pokemon-pathways"
+    },
+    {
+      "id": "pokemon-perseid"
+    },
+    {
+      "id": "pokemon-realia-system"
+    },
+    {
+      "id": "pokemon-silver-chronicles"
+    },
+    {
+      "id": "pokemon-soulstones-2"
+    },
+    {
+      "id": "pokemon-z"
+    }
   ]
 }

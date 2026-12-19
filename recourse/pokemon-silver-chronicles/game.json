@@ -1,0 +1,47 @@
+{
+  "id": "pokemon-silver-chronicles",
+  "title": "宝可梦 白银编年史",
+  "subtitle": "Pokémon GS Chronicles 汉化版",
+  "version": "3.3.7",
+  "updatedAt": "2026-12-19",
+  "tags": [
+    "汉化",
+    "RPG",
+    "开放世界",
+    "多地区"
+  ],
+  "cover": "images/cover.jpg",
+  "images": [
+    "images/shot-1.jpg",
+    "images/shot-2.jpg",
+    "images/shot-3.jpg",
+    "images/shot-4.jpg",
+    "images/shot-5.jpg"
+  ],
+  "links": [
+    {
+      "name": "夸克网盘",
+      "url": "https://pan.quark.cn/s/d241e510ac0a"
+    },
+    {
+      "name": "百度网盘",
+      "url": "https://pan.baidu.com/s/1I9VZ_7s7-QeJkU9Zm3To-w?pwd=rdtr",
+      "code": "rdtr"
+    }
+  ],
+  "authors": {
+    "original": "Victorcarvalhosp",
+    "translation": "琉璃"
+  },
+  "description": "《宝可梦 白银编年史》是对《宝可梦 银》（及《心金／魂银》）的重新构想版本，扩展成一个更大、联系更紧密的宝可梦世界，加入新的叙事篇章、长期成长进程，以及对传说宝可梦更为写实的处理方式。你依然扮演 Ethan（或 Kris），一个来自若叶镇的 14 岁少年，从空木博士那里获得第一只宝可梦开启旅程。从这里开始，冒险会慢慢扩展到远超标准道馆挑战的范围：城都八枚徽章与火箭队、关都另外八枚徽章与更黑暗的故事线、橘子群岛四枚徽章与首席馆主 Drake，以及制作中的丰缘地区最终章。",
+  "features": [
+    "城都：面对八位道馆馆主、对抗火箭队并挑战四天王，如同重制版",
+    "宝可梦世界杯：击败四天王不是终点，而是每四年举办一次的大型全球赛事的起点",
+    "关都：获得另外八枚徽章，揭开宝可梦协会被腐败人物掌控后的黑暗故事线",
+    "橘子群岛：收集另外四枚徽章，最终挑战首席道馆馆主 Drake",
+    "丰缘（制作中）：面对另外八位道馆馆主，最后一次参加宝可梦世界杯",
+    "游戏时间跨度约五个游戏内年份，让角色从少年成长为青年",
+    "传说宝可梦的相遇稀有、有意义，并与世界和剧情紧密相连",
+    "通关后永远有值得训练、探索或发现的东西"
+  ]
+}

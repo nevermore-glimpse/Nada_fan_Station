@@ -1,0 +1,51 @@
+{
+  "id": "pokemon-dark-rising-remake",
+  "title": "宝可梦 黑暗升起 1 重制版",
+  "subtitle": "Pokémon Dark Rising 1 Remake 汉化版",
+  "version": "1.33",
+  "updatedAt": "2026-12-19",
+  "tags": [
+    "汉化",
+    "RPG",
+    "重制版",
+    "剧情向"
+  ],
+  "cover": "images/cover.jpg",
+  "images": [
+    "images/shot-1.jpg",
+    "images/shot-2.jpg",
+    "images/shot-3.jpg",
+    "images/shot-4.jpg"
+  ],
+  "links": [
+    {
+      "name": "夸克网盘",
+      "url": "https://pan.quark.cn/s/0e1a48112097"
+    },
+    {
+      "name": "百度网盘",
+      "url": "https://pan.baidu.com/s/13G8pWOYi2GhwAa6k3dylDA?pwd=346k",
+      "code": "346k"
+    }
+  ],
+  "authors": {
+    "original": "Lord Lucario 35、Dark Rising Girl",
+    "translation": "玛俐大小姐想让我告白、永不复还-z"
+  },
+  "description": "故事始于一场梦境。一只宝可梦突然现身，选择了你——一位少年或少女，来拯救它，乃至整个世界。你带着疑问醒来，来到位于科尔地区的故乡费尔斯镇。科尔地区正经历持续不断的雷暴，这是前所未有的异象。你获得了第一只宝可梦——一只龙系初学者宝可梦，踏上旅程：既要查明异常事件的真相，也要寻找最近失踪的父亲。在 2026 年全新重制版中重温 2012 年原版 GBA ROM 改版的经典。唯有拥有力量之人，方能阻止即将降临于这片地区的浩劫。",
+  "features": [
+    "已完成剧情",
+    "全新重制音乐",
+    "多个存档文件",
+    "超级进化宝可梦 + Z-A 超级进化",
+    "动态宝可梦立绘",
+    "跟随宝可梦",
+    "650+ 只宝可梦登场",
+    "第六世代经验分享",
+    "服装商店",
+    "画面与地图升级",
+    "超级宝可梦合成",
+    "等级上限、物攻/特攻拆分更新",
+    "宝可梦盒连接、新增剧情元素"
+  ]
+}

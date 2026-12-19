@@ -1,0 +1,34 @@
+{
+  "id": "pokemon-infinite-fusion",
+  "title": "宝可梦 无限融合 1&2 官中版",
+  "subtitle": "Pokémon Infinite Fusion 官方中文版",
+  "version": "6.9.3",
+  "updatedAt": "2026-12-19",
+  "tags": [
+    "官中",
+    "RPG",
+    "融合玩法",
+    "高自由度"
+  ],
+  "cover": "images/cover.jpg",
+  "images": [
+    "images/shot-1.jpg"
+  ],
+  "links": [
+    {
+      "name": "百度网盘",
+      "url": "https://pan.baidu.com/s/15Ymuka3XJtY4ZyLQ5AoitA?pwd=8fy5",
+      "code": "8fy5"
+    },
+    {
+      "name": "夸克网盘",
+      "url": "https://pan.quark.cn/s/dbc800930756"
+    }
+  ],
+  "description": "《宝可梦：无限融合》遵循了宝可梦训练家开启冒险的熟悉结构：捕捉宝可梦、挑战道馆馆主并逐步挑战更强对手。然而，聚变技术却成为世界及其冲突中的重要组成部分。火箭队开始参与与聚变相关的实验，并试图将这项技术用于自身目的。随着玩家的推进，普通的道馆和训练家对战会与融合研究和日益稀奇的宝可梦等大型活动相连。最终呈现出一个既熟悉又能通过融合机制赋予冒险独特身份的故事。",
+  "features": [
+    "任意两只宝可梦融合出新形态的独特玩法",
+    "火箭队聚变实验相关的扩展剧情线",
+    "熟悉的宝可梦冒险结构与全新融合机制结合"
+  ]
+}
