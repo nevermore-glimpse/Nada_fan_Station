@@ -171,6 +171,7 @@ img { display: block; }
   padding: 3px 9px; border-radius: var(--radius-pill);
   background: var(--danger-soft); color: var(--danger);
 }
+.update-badge.new { background: var(--primary-soft); color: var(--primary); }
 .update-badge svg { width: 11px; height: 11px; }
 .fav-btn {
   position: absolute; right: 12px; bottom: 12px;

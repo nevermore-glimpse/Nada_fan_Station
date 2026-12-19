@@ -1,0 +1,40 @@
+{
+  "id": "pokemon-edge-rising",
+  "title": "宝可梦 边缘崛起：复仇",
+  "subtitle": "Pokémon Edge Rising: Revenge 汉化版",
+  "version": "1.0",
+  "updatedAt": "2026-12-19",
+  "tags": ["汉化", "RPG", "Fakemon", "剧情向"],
+  "cover": "images/cover.jpg",
+  "authors": {
+    "original": "Mak",
+    "translation": "玛俐大小姐想让我告白"
+  },
+  "description": "体验那个黑暗而恐怖的地狱区世界，这里是死亡、黑暗以及大量黑与红的家园。跟随少年方的历程，他渴望复仇，在他发现世界和周围人心中的黑暗真相。还有独白、很多独白。",
+  "features": [
+    "剧情深刻且写得精良",
+    "多元化的地区",
+    "极其复杂且发人深省的角色",
+    "45+ Fakemon",
+    "深刻的道德抉择",
+    "有时候 NPC 会说些有用的话",
+    "角色肖像",
+    "没有 TM 或 HM",
+    "用 Alt 键加快游戏速度",
+    "【复仇更新】20+ 新 Fakemon",
+    "【复仇更新】各种再平衡",
+    "【复仇更新】移植游戏至宝可梦基础版 v20",
+    "【复仇更新】扩展版图鉴，包含第八世代宝可梦等内容",
+    "【复仇更新】全新的扩展后期游戏，更多 NPC，有时候会说一些有用的话",
+    "【复仇更新】名为钟楼的新战斗设施",
+    "【复仇更新】一个全新的状态条件"
+  ],
+  "images": [
+    "images/shot-npc.jpg",
+    "images/shot-battle.jpg"
+  ],
+  "links": [
+    { "name": "百度网盘", "url": "https://pan.baidu.com/s/1P4t1wOIWt5Qzi4U5PCb_Ag?pwd=ju66", "code": "ju66" },
+    { "name": "夸克网盘", "url": "https://pan.quark.cn/s/67459de9e24e" }
+  ]
+}
