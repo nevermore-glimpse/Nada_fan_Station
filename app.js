@@ -5,7 +5,7 @@
             有更新的游戏显示更新角标，进入详情页后清除角标
    ============================================================ */
 
-const APP_VERSION = '1.1.2'; // 应用自身版本号，与 GitHub Release tag 对应（v1.1.2）
+const APP_VERSION = '1.1.3'; // 应用自身版本号（v1.1.3）
 
 const CONFIG = {
   repo: 'nevermore-glimpse/Nada_fan_Station',
@@ -13,6 +13,7 @@ const CONFIG = {
   author: '玛俐大小姐想让我告白',
   // 本地调试模式：加 ?local=1 参数时直接读本仓库相对路径（配合本地静态服务器）
   mirrors: location.search.includes('local') ? [p => p] : [
+    p => `https://nevermore-glimpse.github.io/Nada_fan_Station/${p}`,
     p => `https://cdn.jsdelivr.net/gh/nevermore-glimpse/Nada_fan_Station@main/${p}`,
     p => `https://fastly.jsdelivr.net/gh/nevermore-glimpse/Nada_fan_Station@main/${p}`,
     p => `https://gcore.jsdelivr.net/gh/nevermore-glimpse/Nada_fan_Station@main/${p}`,

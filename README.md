@@ -11,7 +11,7 @@
 - **搜索 / 标签筛选**：按名称、标签过滤游戏
 - **收藏**：本地收藏喜欢的游戏
 - **网盘下载**：详情页一键复制提取码并打开网盘链接
-- 多 CDN 端点自动降级（jsdelivr → fastly → raw → GitHub API），适配国内网络
+- 多端点自动降级（GitHub Pages → jsdelivr → fastly → gcore → testingcf → raw → GitHub API），适配国内网络
 
 ## 应用作者
 
@@ -33,7 +33,7 @@
 
 ## 使用
 
-直接用浏览器打开 `index.html`，或部署到任意静态托管（推荐开启 GitHub Pages）。
+直接用浏览器打开 `index.html`，或访问已启用的 GitHub Pages：https://nevermore-glimpse.github.io/Nada_fan_Station/ 。
 手机浏览器打开后可选择「添加到主屏幕」，即以独立 App 形式运行（PWA）。
 
 ## 如何更新 / 新增游戏资源
@@ -71,6 +71,7 @@
 ├── index.html          # App 入口
 ├── app.css / app.js    # 界面与逻辑（零依赖）
 ├── manifest.json       # PWA 配置
+├── .nojekyll           # 禁用 Jekyll，直接发布静态文件
 ├── assets/icon.svg     # 应用图标
 └── recourse/           # 游戏资源（每个游戏一个文件夹）
     ├── index.json      # 游戏文件夹索引（可选加速）
