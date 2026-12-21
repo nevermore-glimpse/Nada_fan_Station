@@ -1,11 +1,12 @@
 /* ============================================================
    呐喊同人站 · App 逻辑
    资源同步：GitHub 仓库 recourse/ 文件夹 → 每个游戏一个 game.json
-   更新机制：本地 localStorage 记录"已看版本"，启动自动刷新对比版本号，
-            有更新的游戏显示更新角标，进入详情页后清除角标
+   更新机制：本地 localStorage 记录"已确认版本"，启动自动同步对比版本号，
+            有更新的游戏显示更新角标；进入详情页查看更新记录，点击「已确认」后清除角标
+   同步时机：仅应用启动（startup）与用户手动刷新（manual）时拉取资源，其余时候一律用本地缓存
    ============================================================ */
 
-const APP_VERSION = '1.1.3'; // 应用自身版本号（v1.1.3）
+const APP_VERSION = '1.2.0'; // 应用自身版本号（v1.2.0）
 
 const CONFIG = {
   repo: 'nevermore-glimpse/Nada_fan_Station',
@@ -24,12 +25,27 @@ const CONFIG = {
 };
 
 const LS = {
-  seen: 'nada_seen_versions',      // {gameId: 已看过详情时的版本号}
+  seen: 'nada_seen_versions',      // {gameId: 已确认的版本号}
   cache: 'nada_games_cache',       // 上次成功拉取的游戏数据
   fav: 'nada_favorites',           // 收藏 id 列表
   init: 'nada_initialized',        // 首次安装标记（首装不显示更新角标）
   theme: 'nada_theme',             // 'light' | 'dark'
+  sortOrder: 'nada_sort_order',    // 首页按时间排序方向：'desc' | 'asc'
 };
+
+// 应用更新固定网盘入口
+const UPDATE_LINKS = {
+  quark: 'https://pan.quark.cn/s/5f34df726541',
+  baidu: 'https://pan.baidu.com/s/1tH_90AyPVnGOIHcKJppWEA?pwd=msv6',
+  baiduCode: 'msv6',
+};
+
+// HTML 转义（更新记录/标题等由用户填写，可按纯文本或换行展示）
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
 
 /* ---------------- 存储工具 ---------------- */
 const store = {
@@ -226,12 +242,6 @@ function seenCount(games) {
   return games.filter(g => seen[g.id] === undefined || seen[g.id] !== g.version).length;
 }
 
-function openDetailClearsBadge(id, version) {
-  const seen = store.get(LS.seen, {});
-  seen[id] = version;
-  store.set(LS.seen, seen);
-}
-
 /* ---------------- 主题（白天 / 黑夜模式，持久化） ---------------- */
 function applyTheme(theme) {
   const t = theme === 'dark' ? 'dark' : 'light';
@@ -257,10 +267,14 @@ const state = {
   filtered: [],
   activeTag: '全部',
   keyword: '',
+  sortOrder: store.get(LS.sortOrder, 'desc') === 'asc' ? 'asc' : 'desc', // 按时间：desc 降序 / asc 升序
+  recentOnly: false,       // 最近更新：只看最近三天有更新的游戏
   loading: false,
+  syncing: false,          // 资源同步进行中（防止重复请求）
   loadError: false,
   currentTab: 'home',
-  appUpdate: null,   // {version, url, name} 应用自身有新版本时
+  detailId: null,
+  appUpdate: null,   // {version, url, name, assets} 应用自身有新版本时
 };
 
 /* ---------------- DOM ---------------- */
@@ -281,6 +295,13 @@ const el = {
   toast: $('#toast'),
   pull: $('#pull-indicator'),
   btnRefresh: $('#btn-refresh'),
+  btnSortDir: $('#btn-sort-dir'),
+  btnRecent: $('#btn-recent'),
+  updateModal: $('#update-modal'),
+  updateModalVer: $('#update-modal-ver'),
+  updateModalSub: $('#update-modal-sub'),
+  updateModalBody: $('#update-modal-body'),
+  updateModalClose: $('#update-modal-close'),
 };
 
 /* ---------------- 图标片段 ---------------- */
@@ -299,6 +320,9 @@ const ICONS = {
   alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5h.01"/></svg>',
   moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
   sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  fire: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4 0 7-3 7-7 0-3-2-5-3.5-7C14 10 12.5 10 12 6c-2 1.5-3 4-3 6-1-1-2-2-2-3.5C5.6 10.4 5 12.6 5 15c0 4 3 7 7 7z"/></svg>',
+  download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>',
 };
 
 /* ---------------- 渲染：游戏卡片 ---------------- */
@@ -431,26 +455,57 @@ function renderChips() {
   ).join('');
 }
 
+/* ---------------- 首页：最近更新判断 + 按时间排序 ---------------- */
+function parseUpdatedAt(g) {
+  const s = String(g.updatedAt || '').trim();
+  if (!s) return null;
+  const t = Date.parse(s.length <= 10 ? s + 'T00:00:00' : s);
+  return Number.isNaN(t) ? null : t;
+}
+
+// 最近三天更新：今天、昨天、前天（按本地日历日计算）
+function isRecentGame(g, days = 3) {
+  const t = parseUpdatedAt(g);
+  if (t == null) return false;
+  const start = new Date();
+  start.setHours(0, 0, 0, 0);
+  start.setDate(start.getDate() - (days - 1));
+  return t >= start.getTime();
+}
+
+// 纯按更新时间排序（asc 升序：旧→新；desc 降序：新→旧），同日按标题稳定排序
+function compareByUpdatedAt(a, b, order) {
+  const ta = parseUpdatedAt(a), tb = parseUpdatedAt(b);
+  const va = ta == null ? -Infinity : ta;
+  const vb = tb == null ? -Infinity : tb;
+  if (va !== vb) return order === 'asc' ? va - vb : vb - va;
+  return String(a.title || a.id).localeCompare(String(b.title || b.id), 'zh-CN');
+}
+
 function applyFilter() {
   const kw = state.keyword.trim().toLowerCase();
-  state.filtered = markUpdates(state.games).filter(g => {
+  let list = markUpdates(state.games).filter(g => {
     const tagOK = state.activeTag === '全部' || (g.tags || []).includes(state.activeTag);
     const kwOK = !kw || (g.title || '').toLowerCase().includes(kw) || (g.tags || []).some(t => t.toLowerCase().includes(kw));
-    return tagOK && kwOK;
+    const recentOK = !state.recentOnly || isRecentGame(g);
+    return tagOK && kwOK && recentOK;
   });
-  // 有更新（新收录/新版本）的游戏置顶，其余按更新时间倒序
-  state.filtered.sort((a, b) => {
-    const pa = (a.isNew || a.hasUpdate) ? 1 : 0;
-    const pb = (b.isNew || b.hasUpdate) ? 1 : 0;
-    if (pa !== pb) return pb - pa;
-    return (b.updatedAt || '').localeCompare(a.updatedAt || '');
-  });
+  // 按 updatedAt 排序，支持降序（新→旧）/ 升序（旧→新）
+  list.sort((a, b) => compareByUpdatedAt(a, b, state.sortOrder));
+  state.filtered = list;
 }
 
 function renderHome() {
   renderChips();
   applyFilter();
   renderGameList(el.gameList, el.homeState, state.filtered);
+  // 排序 / 最近更新 工具条状态
+  if (el.btnSortDir) {
+    el.btnSortDir.classList.toggle('on', state.sortOrder === 'desc');
+    const label = el.btnSortDir.querySelector('.sort-dir-label');
+    if (label) label.textContent = state.sortOrder === 'desc' ? '降序 ↓' : '升序 ↑';
+  }
+  if (el.btnRecent) el.btnRecent.classList.toggle('on', state.recentOnly);
   // 更新提示条
   const n = seenCount(state.games);
   if (n > 0) {
@@ -529,13 +584,13 @@ function renderMine() {
       </button>
     </div>
     ${state.appUpdate ? `
-    <button class="menu-group app-update-card" data-action="goto-release">
-      <div class="menu-row" style="height:auto;padding:12px 14px;display:block;cursor:pointer">
-        <div style="font-size:14px;font-weight:600;color:var(--danger)">发现新版本 v${state.appUpdate.version}</div>
-        <div style="font-size:12px;color:var(--text-sub);margin-top:3px">${state.appUpdate.name || '点击前往下载最新安装包'}（当前 v${APP_VERSION}）</div>
-        <div style="margin-top:10px;display:inline-block;padding:7px 18px;border-radius:999px;background:var(--primary);color:#fff;font-size:13px;font-weight:600">去下载</div>
+    <div class="menu-group app-update-card">
+      <div class="app-update-head">
+        <div class="app-update-title">发现新版本 v${esc(state.appUpdate.version)}</div>
+        <div class="app-update-sub">${esc(state.appUpdate.name || '点击自动下载或前往网盘下载最新安装包')}（当前 v${APP_VERSION}）</div>
       </div>
-    </button>` : ''}
+      <div class="upd-options">${updateOptionsHTML(state.appUpdate)}</div>
+    </div>` : ''}
     <div class="menu-group">
       <button class="menu-row" data-action="repo">
         <span class="menu-ic" style="background:var(--surface-mute);color:var(--text-main)">${ICONS.github}</span>
@@ -561,53 +616,256 @@ function cmpVersion(a, b) {
   return 0;
 }
 
+// 拉取最新 Release：直连 API 失败时走 gh-proxy 线路兜底（国内直连 api.github.com 常超时）
+async function fetchLatestRelease() {
+  const endpoints = [
+    `${CONFIG.api}/releases/latest`,
+    `https://gh-proxy.com/${CONFIG.api}/releases/latest`,
+    `https://v4.gh-proxy.org/${CONFIG.api}/releases/latest`,
+    `https://v6.gh-proxy.org/${CONFIG.api}/releases/latest`,
+  ];
+  for (const url of endpoints) {
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 12000);
+      const res = await fetch(url, {
+        signal: ctrl.signal, cache: 'no-store',
+        headers: { 'Accept': 'application/vnd.github+json' },
+      });
+      clearTimeout(timer);
+      if (!res.ok) continue;
+      return await res.json();
+    } catch { /* 换下一条线路 */ }
+  }
+  throw new Error('release-api-failed');
+}
+
 async function checkAppUpdate() {
   try {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 12000);
-    const res = await fetch(`${CONFIG.api}/releases/latest`, {
-      signal: ctrl.signal, cache: 'no-store',
-      headers: { 'Accept': 'application/vnd.github+json' },
-    });
-    clearTimeout(timer);
-    if (!res.ok) throw new Error('release-api-failed ' + res.status);
-    const j = await res.json();
+    const j = await fetchLatestRelease();
     const latest = String(j.tag_name || '').replace(/^v/i, '');
     if (latest && cmpVersion(latest, APP_VERSION) > 0) {
-      return { version: latest, url: j.html_url, name: j.name || '' };
+      return {
+        version: latest,
+        url: j.html_url,
+        name: j.name || '',
+        assets: (j.assets || []).map(a => ({
+          id: a.id,
+          name: a.name || '',
+          url: a.browser_download_url || '',
+          size: a.size || 0,
+        })),
+      };
     }
   } catch { /* 网络问题当作无更新处理 */ }
   return null;
 }
 
+/* ---------------- 应用更新：平台识别 / 自动下载 / 网盘入口 ---------------- */
+function platformInfo() {
+  const ua = navigator.userAgent || '';
+  if (/android/i.test(ua)) return { key: 'android', label: 'Android', ext: /\.apk$/i };
+  if (/windows|win32|win64|wow64/i.test(ua)) return { key: 'windows', label: 'Windows', ext: /\.exe$/i };
+  return { key: 'web', label: '', ext: null };
+}
+
+function pickUpdateAsset(upd, p) {
+  const assets = (upd && upd.assets) || [];
+  if (!assets.length) return null;
+  if (p.key === 'android' || p.key === 'windows') {
+    return assets.find(a => p.ext.test(a.name))
+      || assets.find(a => (p.key === 'android' ? /android|apk/i : /windows|win/i).test(a.name))
+      || null;
+  }
+  return null;
+}
+
+function autoDownloadUrl(upd) {
+  const p = platformInfo();
+  const asset = pickUpdateAsset(upd, p);
+  return asset ? asset.url : upd.url;
+}
+
+// 应用更新选项（1 自动下载 / 2 GitHub Release / 3 夸克网盘 / 4 百度网盘），每项均带「复制链接」
+function updateOptionsHTML(upd) {
+  if (!upd) return '';
+  const p = platformInfo();
+  const asset = pickUpdateAsset(upd, p);
+  const autoUrl = asset ? asset.url : upd.url;
+  const autoLabel = p.key === 'android' ? '自动下载 APK 并安装'
+    : p.key === 'windows' ? '自动下载 EXE 并运行'
+    : '自动下载安装包';
+  return `
+    <div class="upd-opt upd-opt-first">
+      <button class="upd-main" data-upd-action="auto">${ICONS.download}<span>${autoLabel}</span></button>
+      <button class="upd-copy" data-upd-copy="${esc(autoUrl)}">复制链接</button>
+    </div>
+    <div class="upd-opt">
+      <button class="upd-main" data-upd-action="github">${ICONS.github}<span>打开 GitHub Release</span></button>
+      <button class="upd-copy" data-upd-copy="${esc(upd.url)}">复制链接</button>
+    </div>
+    <div class="upd-opt">
+      <button class="upd-main" data-upd-action="quark">${ICONS.cloud}<span>打开夸克网盘链接</span></button>
+      <button class="upd-copy" data-upd-copy="${esc(UPDATE_LINKS.quark)}">复制链接</button>
+    </div>
+    <div class="upd-opt">
+      <button class="upd-main" data-upd-action="baidu">${ICONS.cloud}<span>打开百度网盘链接<small class="upd-code">提取码 ${UPDATE_LINKS.baiduCode}</small></span></button>
+      <button class="upd-copy" data-upd-copy="${esc(UPDATE_LINKS.baidu)}">复制链接</button>
+    </div>`;
+}
+
+function openExternal(url) {
+  if (!url) return;
+  // Android WebView 原生桥：交给系统浏览器打开
+  if (window.nadaNative && typeof window.nadaNative.openUrl === 'function') {
+    try { window.nadaNative.openUrl(url); return; } catch { /* 回退 window.open */ }
+  }
+  // Windows 桌面端 pywebview：用系统默认浏览器打开
+  if (window.pywebview && window.pywebview.api && typeof window.pywebview.api.open_url === 'function') {
+    try { window.pywebview.api.open_url(url); return; } catch { /* 回退 window.open */ }
+  }
+  window.open(url, '_blank', 'noopener');
+}
+
+function triggerDownload(url, filename) {
+  const a = document.createElement('a');
+  a.href = url;
+  if (filename) a.download = filename;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => a.remove(), 100);
+}
+
+async function autoDownloadUpdate(upd) {
+  if (!upd) return;
+  const p = platformInfo();
+  const asset = pickUpdateAsset(upd, p);
+  if (!asset || !asset.url) {
+    toast('未找到适配当前平台的安装包，已打开 GitHub Release');
+    openExternal(upd.url);
+    return;
+  }
+  const filename = asset.name;
+  // Android：原生下载管理器下载 APK，完成后自动拉起安装器；失败自动切换代理线路重试
+  if (p.key === 'android' && window.nadaNative && typeof window.nadaNative.downloadUpdate === 'function') {
+    try {
+      const msg = window.nadaNative.downloadUpdate(asset.url, filename);
+      toast(String(msg || '已开始下载安装包…'));
+    } catch {
+      toast('自动下载失败，请改用网盘或 GitHub 链接');
+    }
+    return;
+  }
+  // Windows（pywebview 桌面端）：Python 侧下载 exe 到「下载」目录并自动运行
+  if (p.key === 'windows' && window.pywebview && window.pywebview.api && typeof window.pywebview.api.download_update === 'function') {
+    try {
+      const msg = await window.pywebview.api.download_update(asset.url, filename);
+      toast(String(msg || '已开始下载安装包…'));
+    } catch {
+      toast('自动下载失败，请改用网盘或 GitHub 链接');
+    }
+    return;
+  }
+  // 浏览器兜底：直接触发下载
+  toast('已开始下载：' + filename);
+  triggerDownload(asset.url, filename);
+}
+
+function handleUpdateAction(action) {
+  const upd = state.appUpdate;
+  if (!upd) return;
+  if (action === 'auto') autoDownloadUpdate(upd);
+  else if (action === 'github') openExternal(upd.url);
+  else if (action === 'quark') openExternal(UPDATE_LINKS.quark);
+  else if (action === 'baidu') openExternal(UPDATE_LINKS.baidu);
+}
+
+function copyLink(url) {
+  if (!url) return;
+  copyText(url).then(() => toast('链接已复制')).catch(() => toast('复制失败，请长按链接复制'));
+}
+
+/* ---------------- 应用更新弹窗 ---------------- */
+let updateModalShownFor = null;
+function openUpdateModal(upd) {
+  if (!upd || !el.updateModal) return;
+  el.updateModalVer.textContent = 'v' + upd.version;
+  el.updateModalSub.textContent = `当前版本 v${APP_VERSION}${upd.name ? ' · ' + upd.name : ''}`;
+  el.updateModalBody.innerHTML = `<div class="upd-options">${updateOptionsHTML(upd)}</div>`;
+  el.updateModal.hidden = false;
+  requestAnimationFrame(() => el.updateModal.classList.add('open'));
+}
+function closeUpdateModal() {
+  if (!el.updateModal || el.updateModal.hidden) return;
+  el.updateModal.classList.remove('open');
+  setTimeout(() => { el.updateModal.hidden = true; }, 220);
+}
+function maybeShowUpdateModal(upd, force = false) {
+  if (!upd) return;
+  if (!force && updateModalShownFor === upd.version) return;
+  updateModalShownFor = upd.version;
+  openUpdateModal(upd);
+}
+
 /* ---------------- 渲染：详情页 ---------------- */
+// 更新记录：由仓库维护者在 game.json 的 updateLog 中填写（字符串或字符串数组均可）
+function formatUpdateLog(log) {
+  if (log == null) return '';
+  const raw = Array.isArray(log) ? log : String(log).split(/\r?\n/);
+  const lines = raw.map(s => String(s).trim()).filter(Boolean);
+  if (!lines.length) return '';
+  if (Array.isArray(log) || lines.length > 1) {
+    return `<ul class="update-log-list">${lines.map(s => `<li>${esc(s)}</li>`).join('')}</ul>`;
+  }
+  return `<p>${esc(lines[0])}</p>`;
+}
+
 function renderDetail(g) {
   const cover = g.cover ? assetUrl(g._folder, g.cover) : '';
+  // 是否待确认：新收录或版本变化，且用户尚未点「已确认」
+  const seen = store.get(LS.seen, {});
+  const pendingConfirm = seen[g.id] === undefined || seen[g.id] !== g.version;
+  const logHTML = formatUpdateLog(g.updateLog);
+  const showUpdateLog = !!logHTML || pendingConfirm;
   el.detailScroll.innerHTML = `
     <div class="detail-hero">
-      ${cover ? `<img src="${cover}" alt="${g.title}" crossorigin="anonymous" data-folder="${g._folder}" data-path="${g.cover}">` : ''}
+      ${cover ? `<img src="${cover}" alt="${esc(g.title)}" crossorigin="anonymous" data-folder="${esc(g._folder)}" data-path="${esc(g.cover)}">` : ''}
       <div class="detail-hero-info">
-        <h2 class="detail-title">${g.title || g.id}</h2>
-        <p class="detail-subtitle">${g.subtitle || ''}</p>
+        <h2 class="detail-title">${esc(g.title || g.id)}</h2>
+        <p class="detail-subtitle">${esc(g.subtitle || '')}</p>
       </div>
     </div>
     <div class="detail-body">
       <div class="detail-chips">
-        <span class="detail-chip hl">v${g.version || '1.0'}</span>
-        ${(g.tags || []).map(t => `<span class="detail-chip">${t}</span>`).join('')}
+        <span class="detail-chip hl">v${esc(g.version || '1.0')}</span>
+        ${(g.tags || []).map(t => `<span class="detail-chip">${esc(t)}</span>`).join('')}
       </div>
+
+      ${showUpdateLog ? `
+      <div class="detail-section update-log-section">
+        <h3 class="detail-section-title">更新记录</h3>
+        <div class="detail-card update-log-card">
+          <div class="update-log-text">${logHTML || `<p class="update-log-empty">${pendingConfirm ? '本次更新暂无更新说明' : '暂无更新记录'}</p>`}</div>
+          ${pendingConfirm
+            ? `<button class="confirm-btn" data-confirm="${esc(g.id)}">${ICONS.check}<span>已确认</span></button>`
+            : `<div><span class="confirmed-tag">${ICONS.check}已确认</span></div>`}
+        </div>
+      </div>` : ''}
 
       <div class="detail-section">
         <h3 class="detail-section-title">简介</h3>
-        <div class="detail-card"><p class="detail-desc">${g.description || '暂无简介'}</p></div>
+        <div class="detail-card"><p class="detail-desc">${esc(g.description || '暂无简介')}</p></div>
       </div>
 
       ${g.authors ? `
       <div class="detail-section">
         <h3 class="detail-section-title">作者</h3>
         <div class="detail-card detail-authors">
-          ${g.authors.original ? `<div class="author-row"><span class="author-label">原作者</span><span>${g.authors.original}</span></div>` : ''}
-          ${g.authors.translation ? `<div class="author-row"><span class="author-label">汉化测试</span><span>${g.authors.translation}</span></div>` : ''}
+          ${g.authors.original ? `<div class="author-row"><span class="author-label">原作者</span><span>${esc(g.authors.original)}</span></div>` : ''}
+          ${g.authors.translation ? `<div class="author-row"><span class="author-label">汉化测试</span><span>${esc(g.authors.translation)}</span></div>` : ''}
         </div>
       </div>` : ''}
 
@@ -615,7 +873,7 @@ function renderDetail(g) {
       <div class="detail-section">
         <h3 class="detail-section-title">游戏特色</h3>
         <div class="detail-card feature-list">
-          ${g.features.map(f => `<div class="feature-row"><span class="feature-ic">${ICONS.check}</span><span>${f}</span></div>`).join('')}
+          ${g.features.map(f => `<div class="feature-row"><span class="feature-ic">${ICONS.check}</span><span>${esc(f)}</span></div>`).join('')}
         </div>
       </div>` : ''}
 
@@ -623,7 +881,7 @@ function renderDetail(g) {
       <div class="detail-section">
         <h3 class="detail-section-title">游戏截图</h3>
         <div class="shots">
-          ${g.images.map(p => `<img src="${assetUrl(g._folder, p)}" crossorigin="anonymous" data-folder="${g._folder}" data-path="${p}" alt="截图" loading="lazy">`).join('')}
+          ${g.images.map(p => `<img src="${assetUrl(g._folder, p)}" crossorigin="anonymous" data-folder="${esc(g._folder)}" data-path="${esc(p)}" alt="截图" loading="lazy">`).join('')}
         </div>
       </div>` : ''}
 
@@ -634,10 +892,13 @@ function renderDetail(g) {
           <div class="dl-row">
             <span class="dl-ic">${ICONS.cloud}</span>
             <div class="dl-main">
-              <div class="dl-name">${l.name || '网盘下载'}</div>
-              ${l.code ? `<div class="dl-code">提取码 <b>${l.code}</b> · 点击按钮自动复制</div>` : `<div class="dl-code">点击按钮打开下载页</div>`}
+              <div class="dl-name">${esc(l.name || '网盘下载')}</div>
+              ${l.code ? `<div class="dl-code">提取码 <b>${esc(l.code)}</b></div>` : `<div class="dl-code">${esc(l.url || '')}</div>`}
             </div>
-            <button class="dl-btn ${l.code ? 'ghost' : ''}" data-dl="${l.url}" data-code="${l.code || ''}">${l.code ? '复制' : '打开'}</button>
+            <div class="dl-actions">
+              <button class="dl-btn ghost" data-dl-copy="${esc(l.url || '')}">复制</button>
+              <button class="dl-btn" data-dl-open="${esc(l.url || '')}">打开</button>
+            </div>
           </div>`).join('')}
         </div>
       </div>
@@ -645,12 +906,12 @@ function renderDetail(g) {
   bindImgFallbacks(el.detailScroll);
 }
 
-/* ---------------- 详情页打开/关闭（清除更新角标 + 返回键支持） ---------------- */
+/* ---------------- 详情页打开/关闭（返回键支持） ---------------- */
 function openDetail(id) {
   const g = state.games.find(x => x.id === id);
   if (!g) return;
-  // 打开详情页 = 用户已知晓此版本 → 记录版本号，角标消失
-  openDetailClearsBadge(id, g.version);
+  // 进入详情页不再自动清除更新标识：需用户在更新记录处点击「已确认」
+  state.detailId = id;
   renderDetail(g);
   el.detail.hidden = false;
   requestAnimationFrame(() => el.detail.classList.add('open'));
@@ -662,11 +923,26 @@ function openDetail(id) {
   }
 }
 
+// 用户点击「已确认」：记录该版本为已读，才消除更新角标/更新提示计数
+function confirmGameUpdate(id) {
+  const g = state.games.find(x => x.id === id);
+  if (!g) return;
+  const seen = store.get(LS.seen, {});
+  seen[id] = g.version;
+  store.set(LS.seen, seen);
+  toast('已确认更新');
+  renderDetail(g);
+  if (state.currentTab === 'home') renderHome();
+  if (state.currentTab === 'fav') renderFavList();
+  if (state.currentTab === 'mine') renderMine();
+}
+
 // 仅做视觉关闭（popstate 到来时由历史记录直接消费，不再回退历史）
 function closeDetailVisual() {
   el.detail.classList.remove('open');
+  state.detailId = null;
   setTimeout(() => { el.detail.hidden = true; }, 300);
-  // 返回列表时重绘（清除角标）
+  // 返回列表时重绘（未点确认的游戏角标保留）
   renderHome();
   renderFavList();
 }
@@ -686,8 +962,15 @@ window.addEventListener('popstate', () => {
   if (!el.detail.hidden) closeDetailVisual();
 });
 
-/* ---------------- 数据加载流程 ---------------- */
-async function refreshGames({ silent = false } = {}) {
+/* ---------------- 数据加载流程 ----------------
+   资源同步（资源更新）只在两个时机发生：
+   1) 应用启动：refreshGames({ origin: 'startup' })
+   2) 用户手动刷新：顶部刷新按钮 / 下拉刷新 / 我的页「检查资源更新」/ 重试按钮
+   其它时刻（切换 Tab、打开详情、后台恢复等）一律使用内存或 localStorage 缓存，不自动请求。 */
+async function refreshGames({ silent = false, origin = 'manual' } = {}) {
+  if (origin !== 'startup' && origin !== 'manual') return;
+  if (state.syncing) return;
+  state.syncing = true;
   if (!silent) {
     state.loading = true;
     if (state.currentTab === 'home') renderHome();
@@ -717,6 +1000,7 @@ async function refreshGames({ silent = false } = {}) {
       state.loadError = true;
     }
   } finally {
+    state.syncing = false;
     state.loading = false;
     el.btnRefresh.classList.remove('is-spinning');
     if (state.currentTab === 'home') renderHome();
@@ -735,6 +1019,10 @@ function toast(msg) {
 }
 
 function copyText(text) {
+  // Android WebView 原生桥：系统剪贴板（file:// 页面 navigator.clipboard 常不可用）
+  if (window.nadaNative && typeof window.nadaNative.copyText === 'function') {
+    try { window.nadaNative.copyText(text); return Promise.resolve(); } catch { /* 回退 */ }
+  }
   if (navigator.clipboard && navigator.clipboard.writeText) {
     return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
   }
@@ -779,7 +1067,7 @@ document.addEventListener('touchend', () => {
   pulling = false;
   if (el.pull.classList.contains('show')) {
     el.pull.classList.remove('show');
-    refreshGames({ silent: true }).then(() => toast('资源列表已刷新'));
+    refreshGames({ silent: true, origin: 'manual' }).then(() => toast('资源列表已刷新'));
   }
 });
 
@@ -802,6 +1090,28 @@ el.tagChips.addEventListener('click', e => {
   renderHome();
 });
 
+// 首页：按时间排序（降序/升序切换）
+if (el.btnSortDir) {
+  el.btnSortDir.addEventListener('click', () => {
+    state.sortOrder = state.sortOrder === 'desc' ? 'asc' : 'desc';
+    store.set(LS.sortOrder, state.sortOrder);
+    renderHome();
+    toast(state.sortOrder === 'desc' ? '按时间降序（新 → 旧）' : '按时间升序（旧 → 新）');
+  });
+}
+
+// 首页：最近更新（仅显示最近三天更新的游戏）
+if (el.btnRecent) {
+  el.btnRecent.addEventListener('click', () => {
+    state.recentOnly = !state.recentOnly;
+    renderHome();
+    if (state.recentOnly) {
+      const n = state.filtered.length;
+      toast(n > 0 ? `最近三天更新：${n} 个游戏` : '最近三天没有更新的游戏');
+    }
+  });
+}
+
 // 列表点击：进详情 / 收藏 / 重试
 function bindListClick(listEl, stateEl) {
   listEl.addEventListener('click', e => {
@@ -815,7 +1125,7 @@ function bindListClick(listEl, stateEl) {
     if (card) openDetail(card.dataset.id);
   });
   stateEl.addEventListener('click', e => {
-    if (e.target.closest('[data-retry]')) refreshGames();
+    if (e.target.closest('[data-retry]')) refreshGames({ origin: 'manual' });
   });
 }
 bindListClick(el.gameList, el.homeState);
@@ -834,16 +1144,41 @@ function toggleFav(id) {
 // 详情页
 el.detailBack.addEventListener('click', closeDetail);
 
-// 详情页下载按钮（事件委托）
+// 详情页下载/复制/确认（事件委托）
 el.detailScroll.addEventListener('click', e => {
-  const btn = e.target.closest('[data-dl]');
-  if (!btn) return;
-  const url = btn.dataset.dl, code = btn.dataset.code;
-  if (code) {
-    copyText(code).then(() => toast(`提取码 ${code} 已复制，正在打开网盘…`));
-    setTimeout(() => window.open(url, '_blank'), 400);
-  } else {
-    window.open(url, '_blank');
+  const confirmBtn = e.target.closest('[data-confirm]');
+  if (confirmBtn) {
+    confirmGameUpdate(confirmBtn.dataset.confirm);
+    return;
+  }
+  const copyBtn = e.target.closest('[data-dl-copy]');
+  if (copyBtn) {
+    copyLink(copyBtn.dataset.dlCopy);
+    return;
+  }
+  const openBtn = e.target.closest('[data-dl-open]');
+  if (openBtn) {
+    openExternal(openBtn.dataset.dlOpen);
+    return;
+  }
+});
+
+// 应用更新选项 & 弹窗（全局事件委托：我的页卡片与更新弹窗共用）
+document.addEventListener('click', e => {
+  const copyBtn = e.target.closest('[data-upd-copy]');
+  if (copyBtn) {
+    e.preventDefault();
+    copyLink(copyBtn.dataset.updCopy);
+    return;
+  }
+  const actBtn = e.target.closest('[data-upd-action]');
+  if (actBtn) {
+    e.preventDefault();
+    handleUpdateAction(actBtn.dataset.updAction);
+    return;
+  }
+  if (e.target.closest('#update-modal-close') || e.target === el.updateModal) {
+    closeUpdateModal();
   }
 });
 
@@ -859,7 +1194,7 @@ el.mineBody.addEventListener('click', async e => {
   }
   if (action === 'refresh') {
     toast('正在检查资源更新…');
-    refreshGames({ silent: true }).then(() => {
+    refreshGames({ silent: true, origin: 'manual' }).then(() => {
       toast(seenCount(state.games) > 0 ? '发现新版本资源！' : '已是最新版本');
     });
   }
@@ -877,21 +1212,19 @@ el.mineBody.addEventListener('click', async e => {
       state.appUpdate = upd;
       toast(`发现新版本 v${upd.version}！`);
       if (state.currentTab === 'mine') renderMine();
+      openUpdateModal(upd);
     } else {
       toast(`已是最新版本（v${APP_VERSION}）`);
     }
   }
-  if (action === 'goto-release') {
-    if (state.appUpdate) window.open(state.appUpdate.url, '_blank');
-  }
   if (action === 'repo') {
-    window.open(`https://github.com/${CONFIG.repo}`, '_blank');
+    openExternal(`https://github.com/${CONFIG.repo}`);
   }
 });
 
-// 手动刷新按钮
+// 手动刷新按钮（用户手动刷新：允许同步资源）
 el.btnRefresh.addEventListener('click', () => {
-  refreshGames({ silent: true }).then(() => toast('资源列表已刷新'));
+  refreshGames({ silent: true, origin: 'manual' }).then(() => toast('资源列表已刷新'));
 });
 
 /* ---------------- 启动 ---------------- */
@@ -906,12 +1239,14 @@ el.btnRefresh.addEventListener('click', () => {
   renderHome();
   renderFavList();
   renderMine();
-  refreshGames();
+  // 资源同步：仅启动时执行一次（之后只有用户手动刷新才会再次同步）
+  refreshGames({ origin: 'startup' });
   // 启动时静默检查一次应用自身更新（非阻塞，不影响资源同步）
   checkAppUpdate().then(upd => {
     if (upd) {
       state.appUpdate = upd;
       if (state.currentTab === 'mine') renderMine();
+      maybeShowUpdateModal(upd);
     }
   });
 })();

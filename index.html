@@ -31,6 +31,17 @@
         <input type="search" id="search-input" placeholder="搜索游戏名称 / 标签" autocomplete="off">
       </div>
       <div class="chips" id="tag-chips"></div>
+      <div class="home-tools" id="home-tools">
+        <button class="tool-btn" id="btn-sort-dir" aria-label="按时间排序，点击切换升序降序">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span>按时间</span>
+          <span class="sort-dir-label">降序 ↓</span>
+        </button>
+        <button class="tool-btn" id="btn-recent" aria-label="只看最近三天更新的游戏">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4 0 7-3 7-7 0-3-2-5-3.5-7C14 10 12.5 10 12 6c-2 1.5-3 4-3 6-1-1-2-2-2-3.5C5.6 10.4 5 12.6 5 15c0 4 3 7 7 7z"/></svg>
+          <span>最近更新</span>
+        </button>
+      </div>
     </header>
     <div class="page-body">
       <div class="update-banner" id="update-banner" hidden>
@@ -85,6 +96,20 @@
       <span>我的</span>
     </button>
   </nav>
+
+  <!-- ========== 应用更新弹窗 ========== -->
+  <div class="modal-mask" id="update-modal" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="update-modal-title">
+      <div class="modal-head">
+        <div>
+          <h3 class="modal-title" id="update-modal-title">发现新版本 <span id="update-modal-ver"></span></h3>
+          <p class="modal-sub" id="update-modal-sub"></p>
+        </div>
+        <button class="modal-close" id="update-modal-close" aria-label="关闭">×</button>
+      </div>
+      <div id="update-modal-body"></div>
+    </div>
+  </div>
 
   <div id="toast" hidden></div>
 </div>

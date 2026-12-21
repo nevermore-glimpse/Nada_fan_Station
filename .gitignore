@@ -5,6 +5,7 @@ temp1/
 node_modules/
 *.keystore
 *.jks
+signing/
 Thumbs.db
 desktop.ini
 .DS_Store
