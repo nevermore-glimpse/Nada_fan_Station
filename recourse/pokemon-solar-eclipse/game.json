@@ -1,9 +1,9 @@
 {
   "id": "pokemon-solar-eclipse",
   "title": "宝可梦日蚀",
-  "subtitle": "Pokémon Solar Eclipse 1.12.11 汉化完结版",
-  "version": "1.12.11",
-  "updatedAt": "2026-12-20",
+  "subtitle": "Pokémon Solar Eclipse 1.12.12 汉化完结版",
+  "version": "1.12.12",
+  "updatedAt": "2026-12-21",
   "updateLog": "本次更新内容：修复道具名、种族名、图鉴名错位问题，修复部分名称翻译错误问题，修复部分对战报错问题",
   "tags": [ "汉化", "已完结", "测试中" ],
   "cover": "images/cover.jpg",
