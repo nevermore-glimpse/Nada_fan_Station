@@ -4,7 +4,8 @@
   "subtitle": "Pokémon Solar Eclipse 1.12.11 汉化完结版",
   "version": "1.12.11",
   "updatedAt": "2026-12-20",
-  "tags": ["汉化", "已完结"],
+  "updateLog": "本次更新内容：修复道具名、种族名、图鉴名错位问题，修复部分名称翻译错误问题，修复部分对战报错问题",
+  "tags": [ "汉化", "已完结", "测试中" ],
   "cover": "images/cover.jpg",
   "authors": {
     "original": "Peti 与 Gelato",
@@ -54,7 +55,14 @@
     "images/shot-map.jpg"
   ],
   "links": [
-    { "name": "夸克网盘", "url": "https://pan.quark.cn/s/fea5e3e4a567" },
-    { "name": "百度网盘", "url": "https://pan.baidu.com/s/1M7l9v0QzilEsFGa_7HP7tw?pwd=7sn7", "code": "7sn7" }
+    {
+      "name": "夸克网盘",
+      "url": "https://pan.quark.cn/s/fea5e3e4a567"
+    },
+    {
+      "name": "百度网盘",
+      "url": "https://pan.baidu.com/s/1M7l9v0QzilEsFGa_7HP7tw?pwd=7sn7",
+      "code": "7sn7"
+    }
   ]
 }
