@@ -1,0 +1,40 @@
+{
+  "id": "the-oddishey-oratorio-for-the-fading-memories",
+  "title": "宝可梦走路草的故事-消逝记忆的清唱曲",
+  "subtitle": "The Oddishey: Oratorio for the Fading Memories",
+  "version": "1.7",
+  "updatedAt": "2026-12-23",
+  "updateLog": "本作为宝可梦展望未来的 - 悲歌的续作，建立在前作的剧情基础上",
+  "tags": [
+    "汉化",
+    "已完结"
+  ],
+  "cover": "images/cover.jpg",
+  "images": [
+    "images/shot-1.jpg",
+    "images/shot-2.jpg"
+  ],
+  "links": [
+    {
+      "name": "夸克网盘",
+      "url": "https://pan.quark.cn/s/b287dd2600b1"
+    },
+    {
+      "name": "百度网盘",
+      "url": "https://pan.baidu.com/s/1z_qZ-X2qtRjN0q86RDId9w?pwd=6yrq",
+      "code": "6yrq"
+    }
+  ],
+  "authors": {
+    "original": "Zer0, Piplup-Fan, Caeles, Clara, Polectron, The Doctor, Kyu",
+    "translation": "圣羽风"
+  },
+  "description": "在一座遥远而宁静的岛屿上，一只勇敢的走路草怀揣着探索世界的渴望，乘着简陋的木筏驶向大海。然而刚驶入浩瀚的海洋，迷雾中传来的神秘声音便打断了它的航行，使其遭遇海难，漂流到一片遍布遗迹与秘密、并有着众多新朋友等待结识的大陆。一个梦想。一颗为这个古老世界带来新生的种子。一段关于相遇与离别、羁绊交织的故事。这，便是传奇冒险家奥黛特首次旅程的见闻，她开启了“启示录时代”",
+  "features": [
+    "八方向移动。",
+    "世界地图上可见宝可梦，并针对战斗进行了优化调整。",
+    "谈判系统：参考《真女神转生》系列，通过选择恰当的对话说服敌对宝可梦加入你的队伍。",
+    "开放式游戏结构，地图中充满待解决的挑战与谜题。",
+    "完整体验约 20 小时的游戏时长。"
+  ]
+}

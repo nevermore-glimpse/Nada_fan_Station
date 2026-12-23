@@ -1,0 +1,40 @@
+{
+  "id": "pokemon-elegy-for-the-unfolding-future",
+  "title": "宝可梦展望未来的 - 悲歌",
+  "subtitle": "Pokemon: Elegy for the Unfolding Future",
+  "version": "1.6.3",
+  "updatedAt": "2026-12-23",
+  "updateLog": "本作包含两部作品，分别为第一部宝可梦展望未来的 - 悲歌，后续第二部为宝可梦走路草的故事-消逝记忆的清唱曲",
+  "tags": [
+    "汉化",
+    "已完结"
+  ],
+  "cover": "images/cover.jpg",
+  "images": [
+    "images/shot-1.jpg",
+    "images/shot-2.jpg"
+  ],
+  "links": [
+    {
+      "name": "夸克网盘",
+      "url": "https://pan.quark.cn/s/90465daab67b"
+    },
+    {
+      "name": "百度网盘",
+      "url": "https://pan.baidu.com/s/1O_ej_VNfJBvtss9vxdJFsQ?pwd=33fd",
+      "code": "33fd"
+    }
+  ],
+  "authors": {
+    "original": "Zer0, Piplup-Fan, Caeles, Clara, Polectron, The Doctor, Kyu",
+    "translation": "圣羽风"
+  },
+  "description": "一辆篷车的旅程因一场大地震被迫中断。七名素不相识的乘客被困于险象环生的努普西亚（Nupcia）大草原，只能任由当地危险生物摆布。但生物并非他们唯一的敌人：时光的沙漏永不停歇，谎言也懂得如何与追寻真相之人对抗。埋藏千年的秘密，正静静等待在这片被黄沙与遗忘覆盖的大地上。\n你能否揭开其中隐藏的重重谜团？",
+  "features": [
+    "世界地图（Overworld）上可见宝可梦（类似《宝可梦 传说 阿尔宙斯》或《剑/盾》的野外可见机制）。",
+    "独一无二的宝可梦调查系统；揭开努普西亚草原背后的秘密。",
+    "不存在精灵球，战胜宝可梦后即可将其招募。",
+    "基于《黑/白》（BW）引擎，搭配全新的美术风格。",
+    "游戏时长约 10 小时。"
+  ]
+}

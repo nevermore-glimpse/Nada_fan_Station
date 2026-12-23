@@ -18,7 +18,7 @@ const credRaw = execFileSync('git', ['credential', 'fill'], {
 const token = credRaw.split('\n').find(l => l.startsWith('password='))?.slice(9);
 if (!token) throw new Error('no token');
 
-const EXCLUDE_DIRS = new Set(['.git', 'build_pyi', 'dist', 'build', '.push-tmp', 'node_modules']);
+const EXCLUDE_DIRS = new Set(['.git', 'build_pyi', 'dist', 'build', '.push-tmp', 'node_modules', 'importer']);
 function walk(dir) {
   let out = [];
   for (const f of readdirSync(dir)) {
