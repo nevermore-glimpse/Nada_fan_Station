@@ -2,9 +2,9 @@
   "id": "pokemon-megaviaje",
   "title": "宝可梦超进化物语",
   "subtitle": "Pokemon Megaviaje",
-  "version": "4.0.1",
-  "updatedAt": "2026-12-24",
-  "updateLog": "修复了两名训练家战斗报错的bug",
+  "version": "4.0.2",
+  "updatedAt": "2026-12-25",
+  "updateLog": "修复了两名训练家战斗报错的bug，修复了部分事件对话死循环的bug",
   "tags": [
     "汉化"
   ],
