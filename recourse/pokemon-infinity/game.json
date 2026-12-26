@@ -1,0 +1,48 @@
+{
+  "id": "pokemon-infinity",
+  "title": "宝可梦无限",
+  "subtitle": "Pokemon Infinity",
+  "version": "3.3.4",
+  "updatedAt": "2026-12-26",
+  "tags": [
+    "汉化",
+    "已完结"
+  ],
+  "cover": "images/cover.jpg",
+  "images": [
+    "images/shot-1.jpg",
+    "images/shot-2.jpg",
+    "images/shot-3.jpg",
+    "images/shot-4.jpg"
+  ],
+  "links": [
+    {
+      "name": "夸克网盘",
+      "url": "https://pan.quark.cn/s/8e660cf574e4"
+    },
+    {
+      "name": "百度网盘",
+      "url": "https://pan.baidu.com/s/1UZKGxKQiurpBz-khaHOK9Q?pwd=my4b",
+      "code": "my4b"
+    }
+  ],
+  "authors": {
+    "original": "Atomic Reactor",
+    "translation": "爱玩游戏的勇者、锦鲤."
+  },
+  "description": "欢迎来到埃格地区，\n你在森林中央醒来，完全不记得自己是谁。\n在一位当地教授和他的助手的帮助下，\n你被推入一场围绕一座神秘岛屿展开的冒险，希望能找回记忆。\n有趣时光与艰难挑战正等待着你！",
+  "features": [
+    "第一代到第六代宝可梦及其机制",
+    "100+ Fakemon，包括地域形态、新进化和原创设计",
+    "在线对战与交易",
+    "随日与时间变化的动态天气系统",
+    "Unreal Time System，意思是世界按自己的时间运行",
+    "丰富的游戏后期内容让你忙碌不已",
+    "等级上限已提升至150",
+    "贸易进化宝可梦也可以通过其他方式获得",
+    "超过650+个战斗动画",
+    "随机模式（必须在离开第一个城镇前在对手的电脑处激活）",
+    "使用 Ctrl 加速",
+    "使用 F8 快速保存"
+  ]
+}

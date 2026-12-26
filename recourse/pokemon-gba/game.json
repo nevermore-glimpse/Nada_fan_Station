@@ -1,0 +1,49 @@
+{
+  "id": "pokemon-gba",
+  "title": "宝可梦GBA和GBC合集",
+  "subtitle": "Pokemon GBA",
+  "version": "1.0",
+  "updatedAt": "2026-12-26",
+  "tags": [
+    "汉化"
+  ],
+  "cover": "images/cover.jpg",
+  "images": [],
+  "links": [
+    {
+      "name": "夸克网盘",
+      "url": "https://pan.quark.cn/s/31743e9331eb"
+    },
+    {
+      "name": "百度网盘",
+      "url": "https://pan.baidu.com/s/14yKkAikEhJVHUpE0zTbpPA?pwd=jwny",
+      "code": "jwny"
+    }
+  ],
+  "authors": {
+    "original": "无",
+    "translation": "无"
+  },
+  "description": "一些GBA和GBC改版",
+  "features": [
+    "低预算水晶",
+    "织女星妖精版",
+    "釉色女神",
+    "赭色",
+    "忆梦之巅-创世章",
+    "新纪元",
+    "西班牙火箭队3.1",
+    "特别篇赤",
+    "无名",
+    "时空的战歌",
+    "神话传说",
+    "骑拉帝纳的逆袭",
+    "蛇纹木",
+    "迷宫战记／奥德赛（汉化by邪亚斯）",
+    "骑拉帝纳的传说",
+    "龙石3",
+    "蓝星4",
+    "盖亚",
+    "锆石"
+  ]
+}
