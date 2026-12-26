@@ -1,0 +1,45 @@
+{
+  "id": "pokemon-reunion",
+  "title": "宝可梦重聚",
+  "subtitle": "Pokemon Reunion",
+  "version": "4.2",
+  "updatedAt": "2026-12-26",
+  "tags": [
+    "汉化"
+  ],
+  "cover": "images/cover.jpg",
+  "images": [
+    "images/shot-1.jpg",
+    "images/shot-2.jpg",
+    "images/shot-3.jpg",
+    "images/shot-4.jpg",
+    "images/shot-5.jpg"
+  ],
+  "links": [
+    {
+      "name": "夸克网盘",
+      "url": "https://pan.quark.cn/s/0f281c518aa4"
+    },
+    {
+      "name": "百度网盘",
+      "url": "https://pan.baidu.com/s/1H0PYB-tON7cndTQseuzAqw?pwd=4r8p",
+      "code": "4r8p"
+    }
+  ],
+  "authors": {
+    "original": "Taka",
+    "translation": "阿省，圣羽风"
+  },
+  "description": "赤红现在是训练家中的传奇人物，并在全世界得到认可，在成为宝可梦大师的旅程后回到了他的家乡。\n一段旅程将在白银山山顶与某位训练家进行无情的战斗......\n但他的回归不会如他所愿。\n关都地区似乎出现了一种奇怪的现象。\n事实上，该地区的四个角落已经开始出现许多究极之洞。\n据说，某位名叫帅哥的警官会尽快与这位传奇训练家交谈，以寻求他在这件事上的帮助。\n与帅哥一起等待着赤红的新冒险？\n您可以通过玩宝可梦：重聚找到答案。\n该游戏是心金和魂银版本的延续，并将与主系列的故事联系起来（因此该游戏被认为是后者的经典。）探索彻底改造的关都地区！",
+  "features": [
+    "认识许多雄心勃勃的新角色！",
+    "探索多元宇宙，跨越每个区域，然后是其他区域。",
+    "探索时空和多元宇宙理论的奇迹。",
+    "遇到新的宝可梦",
+    "第 1-9 代的宝可梦以及额外....",
+    "多个动漫/游戏交叉",
+    "具有挑战性的宝可梦战斗！",
+    "支线任务",
+    "玩起来像动漫，目前有 4 章"
+  ]
+}
