@@ -1,0 +1,42 @@
+{
+  "id": "pokemon-iberia",
+  "title": "宝可梦伊比利亚",
+  "subtitle": "Pokemon Iberia",
+  "version": "2.04",
+  "updatedAt": "2026-12-30",
+  "tags": [
+    "汉化"
+  ],
+  "cover": "images/cover.jpg",
+  "images": [
+    "images/shot-1.jpg",
+    "images/shot-2.jpg",
+    "images/shot-3.jpg"
+  ],
+  "links": [
+    {
+      "name": "夸克网盘",
+      "url": "https://pan.quark.cn/s/b38d18f625ce"
+    },
+    {
+      "name": "百度网盘",
+      "url": "https://pan.baidu.com/s/1TN6O1AIn1THvUfwj1oixkA?pwd=t7gu",
+      "code": "t7gu"
+    }
+  ],
+  "authors": {
+    "original": "Eric_Lostie，RaulGR11",
+    "translation": "xiao_6025"
+  },
+  "description": "这是一款以伊比利亚半岛（西班牙和葡萄牙）为原型制作的游戏，充满了各种西班牙式的幽默和梗。\n我们将踏入伊比利亚地区，扮演一名在学校课程中停滞了四年的学生。在意识到自己不适合继续学业后，你决定作为一名宝可梦训练家踏上冒险之旅，走遍整个地区。和往常一样，我们会卷入威胁要摧毁整个地区的阴谋之中。其余的内容就留给玩家在游戏中自行探索吧。",
+  "features": [
+    "游戏主线剧情时长约16(30)小时，与官方游戏相比难度高点",
+    "全新的宝可梦伊比利亚形态",
+    "基于西班牙和葡萄牙的自定义地区",
+    "独特的城镇、路线和地标（如阿尔罕布拉宫、圣地亚哥大教堂等）",
+    "完整的故事线、道馆挑战和训练家对战，及部分支线",
+    "图鉴至第七世代",
+    "原创初始宝可梦及原创神兽。",
+    "游戏充满了西班牙的历史和文化梗，道馆馆主和反派都是基于西班牙名人设计"
+  ]
+}
