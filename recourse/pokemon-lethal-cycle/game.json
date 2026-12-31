@@ -4,7 +4,11 @@
   "subtitle": "Pokémon Lethal Cycle 汉化版",
   "version": "1.3.9",
   "updatedAt": "2026-12-19",
-  "tags": ["汉化", "肉鸽", "已完结"],
+  "tags": [
+    "汉化",
+    "肉鸽",
+    "已完结"
+  ],
   "cover": "images/cover.jpg",
   "images": [
     "images/shot-1.jpg",
@@ -13,13 +17,13 @@
   ],
   "links": [
     {
-      "name": "夸克网盘",
-      "url": "https://pan.quark.cn/s/88d07a77a3c8"
-    },
-    {
       "name": "百度网盘",
       "url": "https://pan.baidu.com/s/14R-h_hpMI8T3H09DV4a7lQ?pwd=65v6",
       "code": "65v6"
+    },
+    {
+      "name": "夸克网盘",
+      "url": "https://pan.quark.cn/s/285e9aff0e09"
     }
   ],
   "authors": {

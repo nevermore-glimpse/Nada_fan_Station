@@ -4,8 +4,25 @@
   "subtitle": "Pokémon Echo 汉化版",
   "version": "2.4.3",
   "updatedAt": "2026-12-19",
-  "tags": ["汉化"],
+  "tags": [
+    "汉化"
+  ],
   "cover": "images/cover.jpg",
+  "images": [
+    "images/shot-1.jpg",
+    "images/shot-2.jpg"
+  ],
+  "links": [
+    {
+      "name": "百度网盘",
+      "url": "https://pan.baidu.com/s/1o1l1p2gSRL-BdJY2ztCxug?pwd=5bbx",
+      "code": "5bbx"
+    },
+    {
+      "name": "夸克网盘",
+      "url": "https://pan.quark.cn/s/5b1c2796389a"
+    }
+  ],
   "authors": {
     "original": "Figyberries",
     "translation": "麦麦0226、ベ断桥烟雨ミ"
@@ -20,20 +37,5 @@
     "新动画化的宝可梦：每个区域展现自己的艺术风格、完全定制的地块、色彩搭配和精细细节",
     "高级世界互动与谜题：HM 招式不仅清除障碍，还要解开环境谜题并寻找稀有宝可梦",
     "包容性玩家选项：可选女性、男性或非二元性别头像，每种头像有多种肤色可选"
-  ],
-  "images": [
-    "images/shot-temple.jpg",
-    "images/shot-battle.jpg"
-  ],
-  "links": [
-    {
-      "name": "百度网盘",
-      "url": "https://pan.baidu.com/s/1o1l1p2gSRL-BdJY2ztCxug?pwd=5bbx",
-      "code": "5bbx"
-    },
-    {
-      "name": "夸克网盘",
-      "url": "https://pan.quark.cn/s/39d9314b2022"
-    }
   ]
 }

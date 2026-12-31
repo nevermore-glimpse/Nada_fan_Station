@@ -4,7 +4,10 @@
   "subtitle": "Pokémon Realia System 汉化版",
   "version": "4.1",
   "updatedAt": "2026-12-19",
-  "tags": ["汉化", "已完结"],
+  "tags": [
+    "汉化",
+    "已完结"
+  ],
   "cover": "images/cover.jpg",
   "images": [
     "images/shot-1.jpg",
@@ -16,17 +19,18 @@
   ],
   "links": [
     {
-      "name": "夸克网盘",
-      "url": "https://pan.quark.cn/s/5013131a3d9d"
-    },
-    {
       "name": "百度网盘",
       "url": "https://pan.baidu.com/s/1ahJBkKTfZkSt4HDCptYclw?pwd=r78u",
       "code": "r78u"
+    },
+    {
+      "name": "夸克网盘",
+      "url": "https://pan.quark.cn/s/1b6d6e9b4f6d"
     }
   ],
   "authors": {
-    "original": "Elena Vidad、Maxewenx"
+    "original": "Elena Vidad、Maxewenx",
+    "translation": ""
   },
   "description": "在埃索特里亚地区中，你作为被选中的主角，踏上收集 8 枚徽章的必经之路，并与备受尊敬的宝可梦联盟冠军对决。然而随着旅程展开，一个神秘派系浮现，他们的目标笼罩在谜团之中：在训练家与宝可梦之间建立人工羁绊。这引发了一个挥之不去的问题——这样的尝试是否值得被拥抱？在梅蒂斯公司调查过程中，探索神秘的 Realidea 系统的深处，引导你和新结识的伙伴们穿越一个濒临变革的世界。准备好迎接一场挑战现实本身的沉浸式冒险吧。",
   "features": [

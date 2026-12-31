@@ -4,8 +4,25 @@
   "subtitle": "Pokémon GS Vitro 开放世界重制版 汉化版",
   "version": "1.2.3",
   "updatedAt": "2026-12-19",
-  "tags": ["汉化"],
+  "tags": [
+    "汉化"
+  ],
   "cover": "images/cover.jpg",
+  "images": [
+    "images/shot-1.jpg",
+    "images/shot-2.jpg"
+  ],
+  "links": [
+    {
+      "name": "百度网盘",
+      "url": "https://pan.baidu.com/s/1EWtSrM0fwT3Vs7KEcLlmkw?pwd=cyrr",
+      "code": "cyrr"
+    },
+    {
+      "name": "夸克网盘",
+      "url": "https://pan.quark.cn/s/ab2f8525ef65"
+    }
+  ],
   "authors": {
     "original": "Clara",
     "translation": "麦麦0226、ベ断桥烟雨ミ"
@@ -23,20 +40,5 @@
     "增强的宝可梦装备，带有遭遇列表和直接 PC 访问",
     "冒险开始时可选 Nuzlocke 和随机模式",
     "战斗加速模式、快速队伍治疗和随机道具，带来新鲜体验"
-  ],
-  "images": [
-    "images/shot-town.jpg",
-    "images/shot-battle.jpg"
-  ],
-  "links": [
-    {
-      "name": "百度网盘",
-      "url": "https://pan.baidu.com/s/1EWtSrM0fwT3Vs7KEcLlmkw?pwd=cyrr",
-      "code": "cyrr"
-    },
-    {
-      "name": "夸克网盘",
-      "url": "https://pan.quark.cn/s/48200c121379"
-    }
   ]
 }

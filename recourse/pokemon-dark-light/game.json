@@ -2,10 +2,29 @@
   "id": "pokemon-dark-light",
   "title": "宝可梦 光与暗",
   "subtitle": "Pokémon Dark Light 3.0 汉化版（附攻略）",
-  "version": "3.0",
-  "updatedAt": "2026-12-19",
-  "tags": ["汉化", "已完结"],
+  "version": "3.0.1.4",
+  "updatedAt": "2026-12-31",
+  "updateLog": "修复部分按键重复执行按键操作的bug",
+  "tags": [
+    "汉化",
+    "已完结"
+  ],
   "cover": "images/cover.jpg",
+  "images": [
+    "images/shot-1.jpg",
+    "images/shot-2.jpg"
+  ],
+  "links": [
+    {
+      "name": "百度网盘",
+      "url": "https://pan.baidu.com/s/1y0jZIRPsS-ErHo9_lzcvOw?pwd=9eec",
+      "code": "9eec"
+    },
+    {
+      "name": "夸克网盘",
+      "url": "https://pan.quark.cn/s/4fdd5aefc455"
+    }
+  ],
   "authors": {
     "original": "Luis Serpa",
     "translation": "B站麦麦0226、久夏青"
@@ -32,13 +51,5 @@
     "《最终幻想》式游戏结束演出",
     "基于《寂静岭》的谜题",
     "全新宝可梦角色图"
-  ],
-  "images": [
-    "images/shot-battle.jpg",
-    "images/shot-map.jpg"
-  ],
-  "links": [
-    { "name": "百度网盘", "url": "https://pan.baidu.com/s/1y0jZIRPsS-ErHo9_lzcvOw?pwd=9eec", "code": "9eec" },
-    { "name": "夸克网盘", "url": "https://pan.quark.cn/s/6e648a26c9d3" }
   ]
 }

@@ -4,7 +4,10 @@
   "subtitle": "Pokémon Dark Rising 1 Remake 汉化版",
   "version": "1.33",
   "updatedAt": "2026-12-19",
-  "tags": ["汉化", "已完结"],
+  "tags": [
+    "汉化",
+    "已完结"
+  ],
   "cover": "images/cover.jpg",
   "images": [
     "images/shot-1.jpg",
@@ -14,13 +17,13 @@
   ],
   "links": [
     {
-      "name": "夸克网盘",
-      "url": "https://pan.quark.cn/s/0e1a48112097"
-    },
-    {
       "name": "百度网盘",
       "url": "https://pan.baidu.com/s/13G8pWOYi2GhwAa6k3dylDA?pwd=346k",
       "code": "346k"
+    },
+    {
+      "name": "夸克网盘",
+      "url": "https://pan.quark.cn/s/ed9f6b973073"
     }
   ],
   "authors": {

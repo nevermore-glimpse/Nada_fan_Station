@@ -1,0 +1,36 @@
+{
+  "id": "pokemon-bills-experiments",
+  "title": "宝可梦正辉的实验室第一章",
+  "subtitle": "pokemon-Bill's Experiments",
+  "version": "1.1",
+  "updatedAt": "2026-12-31",
+  "updateLog": "剧情向同人游戏",
+  "tags": [
+    "汉化",
+    "已完结"
+  ],
+  "cover": "images/cover.jpg",
+  "images": [
+    "images/shot-1.jpg",
+    "images/shot-2.jpg"
+  ],
+  "links": [
+    {
+      "name": "百度网盘",
+      "url": "https://pan.baidu.com/s/1oGW035O6lJubjbPZg2hcSQ?pwd=8tv9",
+      "code": "8tv9"
+    },
+    {
+      "name": "夸克网盘",
+      "url": "https://pan.quark.cn/s/9071090c2550"
+    }
+  ],
+  "authors": {
+    "original": "ENLS",
+    "translation": "阿省、永不复还-z"
+  },
+  "description": "“在抛下一切、搬到关都地区之后，你在阁楼里发现了一些奇怪的东西。一封信，里面谈到要开发某种‘宝可梦系统’。作为专家级开发者，你决定进一步调查这件事，由此踏上一段难忘的旅程。你将创造世界上第一个数字存储系统——为宝可梦而建。”",
+  "features": [
+    "剧情为主"
+  ]
+}

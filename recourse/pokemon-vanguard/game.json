@@ -4,8 +4,25 @@
   "subtitle": "Pokémon Vanguard 汉化版",
   "version": "4.0.12",
   "updatedAt": "2026-12-19",
-  "tags": [ "汉化" ],
+  "tags": [
+    "汉化"
+  ],
   "cover": "images/cover.jpg",
+  "images": [
+    "images/shot-1.jpg",
+    "images/shot-2.jpg"
+  ],
+  "links": [
+    {
+      "name": "百度网盘",
+      "url": "https://pan.baidu.com/s/1Nh0oOW93DZvMUJQKQKsM4Q?pwd=u5sk",
+      "code": "u5sk"
+    },
+    {
+      "name": "夸克网盘",
+      "url": "https://pan.quark.cn/s/6652d517750c"
+    }
+  ],
   "authors": {
     "original": "Ayrei团队",
     "translation": "我真的吃饱啦"
@@ -19,20 +36,5 @@
     "完全的主角自定义，包括可选非二元性别角色",
     "阿雷地区划分为四个象限：隐秘巢穴、可选区域、高风险地带与奖励探索的秘密",
     "高风险剧情：罪犯、叛徒与道德困境，把玩家当作有血有肉的角色"
-  ],
-  "images": [
-    "images/shot-1.jpg",
-    "images/shot-2.jpg"
-  ],
-  "links": [
-    {
-      "name": "夸克网盘",
-      "url": "https://pan.quark.cn/s/14159d887043"
-    },
-    {
-      "name": "百度网盘",
-      "url": "https://pan.baidu.com/s/1Nh0oOW93DZvMUJQKQKsM4Q?pwd=u5sk",
-      "code": "u5sk"
-    }
   ]
 }

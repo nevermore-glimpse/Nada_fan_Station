@@ -4,8 +4,26 @@
   "subtitle": "Pokémon Edge Rising: Revenge 汉化版",
   "version": "2.0",
   "updatedAt": "2026-12-19",
-  "tags": ["汉化", "已完结"],
+  "tags": [
+    "汉化",
+    "已完结"
+  ],
   "cover": "images/cover.jpg",
+  "images": [
+    "images/shot-1.jpg",
+    "images/shot-2.jpg"
+  ],
+  "links": [
+    {
+      "name": "百度网盘",
+      "url": "https://pan.baidu.com/s/1P4t1wOIWt5Qzi4U5PCb_Ag?pwd=ju66",
+      "code": "ju66"
+    },
+    {
+      "name": "夸克网盘",
+      "url": "https://pan.quark.cn/s/5f1a41cacc98"
+    }
+  ],
   "authors": {
     "original": "Mak",
     "translation": "玛俐大小姐想让我告白"
@@ -28,20 +46,5 @@
     "【复仇更新】全新的扩展后期游戏，更多 NPC，有时候会说一些有用的话",
     "【复仇更新】名为钟楼的新战斗设施",
     "【复仇更新】一个全新的状态条件"
-  ],
-  "images": [
-    "images/shot-npc.jpg",
-    "images/shot-battle.jpg"
-  ],
-  "links": [
-    {
-      "name": "百度网盘",
-      "url": "https://pan.baidu.com/s/1P4t1wOIWt5Qzi4U5PCb_Ag?pwd=ju66",
-      "code": "ju66"
-    },
-    {
-      "name": "夸克网盘",
-      "url": "https://pan.quark.cn/s/67459de9e24e"
-    }
   ]
 }

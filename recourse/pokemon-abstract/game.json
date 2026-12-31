@@ -4,7 +4,10 @@
   "subtitle": "Pokémon Abstract 汉化版",
   "version": "1.10",
   "updatedAt": "2026-12-19",
-  "tags": ["汉化", "已完结"],
+  "tags": [
+    "汉化",
+    "已完结"
+  ],
   "cover": "images/cover.jpg",
   "images": [
     "images/shot-1.jpg",
@@ -12,13 +15,13 @@
   ],
   "links": [
     {
-      "name": "夸克网盘",
-      "url": "https://pan.quark.cn/s/838aa134a987"
-    },
-    {
       "name": "百度网盘",
       "url": "https://pan.baidu.com/s/1gtRDbkpzpA4LFyGIz-LkRw?pwd=r9yh",
       "code": "r9yh"
+    },
+    {
+      "name": "夸克网盘",
+      "url": "https://pan.quark.cn/s/1d1caf691a48"
     }
   ],
   "authors": {

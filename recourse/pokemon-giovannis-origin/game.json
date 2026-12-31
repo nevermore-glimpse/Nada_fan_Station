@@ -4,7 +4,10 @@
   "subtitle": "Giovanni's Origins 汉化版",
   "version": "2.0",
   "updatedAt": "2026-12-19",
-  "tags": ["汉化", "已完结"],
+  "tags": [
+    "汉化",
+    "已完结"
+  ],
   "cover": "images/cover.jpg",
   "images": [
     "images/shot-1.jpg",
@@ -18,7 +21,7 @@
     },
     {
       "name": "夸克网盘",
-      "url": "https://pan.quark.cn/s/dbb9e90f64d6"
+      "url": "https://pan.quark.cn/s/2992067e2460"
     }
   ],
   "authors": {

@@ -4,7 +4,10 @@
   "subtitle": "Pokémon Endless Sands 汉化版",
   "version": "2.1.2",
   "updatedAt": "2026-12-19",
-  "tags": ["汉化", "已完结"],
+  "tags": [
+    "汉化",
+    "已完结"
+  ],
   "cover": "images/cover.jpg",
   "images": [
     "images/shot-1.jpg",
@@ -19,7 +22,7 @@
     },
     {
       "name": "夸克网盘",
-      "url": "https://pan.quark.cn/s/244cc3004767"
+      "url": "https://pan.quark.cn/s/e4a0a8e8f810"
     }
   ],
   "authors": {

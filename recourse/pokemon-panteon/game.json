@@ -1,0 +1,41 @@
+{
+  "id": "pokemon-panteon",
+  "title": "宝可梦万神殿",
+  "subtitle": "Pokemon Panteon",
+  "version": "2.1.5",
+  "updatedAt": "2026-12-31",
+  "tags": [
+    "汉化"
+  ],
+  "cover": "images/cover.jpg",
+  "images": [
+    "images/shot-1.jpg",
+    "images/shot-2.jpg"
+  ],
+  "links": [
+    {
+      "name": "百度网盘",
+      "url": "https://pan.baidu.com/s/1mpextuOR_7-XxVIfOjeLEQ?pwd=ueda",
+      "code": "ueda"
+    },
+    {
+      "name": "夸克网盘",
+      "url": "https://pan.quark.cn/s/273458fb42ae"
+    }
+  ],
+  "authors": {
+    "original": "Somepano",
+    "translation": "三清妙音"
+  },
+  "description": "在名为奥林匹亚的古老地区，我们的主角踏上了由哲学家帕尔米罗教授所提议的一段不可思议的奥德赛之旅。击败该地区各个阿戈拉的领袖并解开他们的谜团。与普拉特纳学院的学生们对峙，并结识你的宿敌莱拉和奥卢斯。\n充满谜团、神话与传说的冒险。随处可见的支线任务和杂务。魅力十足的角色以及等待发现的新宝可梦。",
+  "features": [
+    "第五代风格的图形拼贴集。",
+    "宝可梦从第一代到第九代。",
+    "新剧情。",
+    "定制区域形状。",
+    "更快的涡轮模式。",
+    "新主角。",
+    "支线任务。",
+    "共享经验。"
+  ]
+}

@@ -2,11 +2,32 @@
   "id": "pokemon-solar-eclipse",
   "title": "宝可梦日蚀",
   "subtitle": "Pokémon Solar Eclipse 1.12.13 汉化完结版",
-  "version": "1.12.13",
+  "version": "1.12.1.2",
   "updatedAt": "2026-12-22",
   "updateLog": "本次更新内容：修复道具名、种族名、图鉴名错位问题，修复部分名称翻译错误问题，修复部分对战报错问题",
-  "tags": [ "汉化", "已完结", "测试中" ],
+  "tags": [
+    "汉化",
+    "已完结",
+    "测试中"
+  ],
   "cover": "images/cover.jpg",
+  "images": [
+    "images/shot-1.jpg",
+    "images/shot-2.jpg",
+    "images/shot-3.jpg",
+    "images/shot-4.jpg"
+  ],
+  "links": [
+    {
+      "name": "百度网盘",
+      "url": "https://pan.baidu.com/s/1M7l9v0QzilEsFGa_7HP7tw?pwd=7sn7",
+      "code": "7sn7"
+    },
+    {
+      "name": "夸克网盘",
+      "url": "https://pan.quark.cn/s/a1f51dc59976"
+    }
+  ],
   "authors": {
     "original": "Peti 与 Gelato",
     "translation": "小语咒、利姆姆（应该是）；补充汉化：永不复还-z"
@@ -47,22 +68,5 @@
     "培育屋可以让你找到具有特定品质的蛋，比如特定性别、隐藏特性或更好的个体值。",
     "战斗中的能力变化会直观显示；战斗中可显示招式效果，让你了解自己的招式对对手有多有效。",
     "还有更多功能，让你的游戏体验轻松得多。"
-  ],
-  "images": [
-    "images/shot-battle.jpg",
-    "images/shot-town.jpg",
-    "images/shot-gallery.jpg",
-    "images/shot-map.jpg"
-  ],
-  "links": [
-    {
-      "name": "夸克网盘",
-      "url": "https://pan.quark.cn/s/fea5e3e4a567"
-    },
-    {
-      "name": "百度网盘",
-      "url": "https://pan.baidu.com/s/1M7l9v0QzilEsFGa_7HP7tw?pwd=7sn7",
-      "code": "7sn7"
-    }
   ]
 }

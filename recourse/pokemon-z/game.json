@@ -4,7 +4,10 @@
   "subtitle": "Pokémon Z 精翻汉化版",
   "version": "2.19",
   "updatedAt": "2026-12-19",
-  "tags": ["汉化", "已完结"],
+  "tags": [
+    "汉化",
+    "已完结"
+  ],
   "cover": "images/cover.jpg",
   "images": [
     "images/shot-1.jpg",
@@ -22,7 +25,7 @@
     },
     {
       "name": "夸克网盘",
-      "url": "https://pan.quark.cn/s/7d7113fc7c69"
+      "url": "https://pan.quark.cn/s/43d07a55bb37"
     }
   ],
   "authors": {

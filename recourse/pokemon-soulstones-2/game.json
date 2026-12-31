@@ -4,7 +4,10 @@
   "subtitle": "Pokémon Soulstones 2: Time Wardens 汉化版",
   "version": "2.05",
   "updatedAt": "2026-12-19",
-  "tags": ["汉化", "已完结"],
+  "tags": [
+    "汉化",
+    "已完结"
+  ],
   "cover": "images/cover.jpg",
   "images": [
     "images/shot-1.jpg",
@@ -13,13 +16,13 @@
   ],
   "links": [
     {
-      "name": "夸克网盘",
-      "url": "https://pan.quark.cn/s/6f7d80644b27"
-    },
-    {
       "name": "百度网盘",
       "url": "https://pan.baidu.com/s/1dTT2iNcdn84BwxM0NHZfcA?pwd=4udp",
       "code": "4udp"
+    },
+    {
+      "name": "夸克网盘",
+      "url": "https://pan.quark.cn/s/80b63225481a"
     }
   ],
   "authors": {

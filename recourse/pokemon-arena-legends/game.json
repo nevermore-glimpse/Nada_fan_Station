@@ -4,8 +4,26 @@
   "subtitle": "Legends of the Arena 1.4.1 汉化完结版",
   "version": "1.4.1",
   "updatedAt": "2026-12-20",
-  "tags": ["汉化", "已完结"],
+  "tags": [
+    "汉化",
+    "已完结"
+  ],
   "cover": "images/cover.jpg",
+  "images": [
+    "images/shot-1.jpg",
+    "images/shot-2.jpg"
+  ],
+  "links": [
+    {
+      "name": "百度网盘",
+      "url": "https://pan.baidu.com/s/1r3apCxTpLZoQsz7SaFXLGg?pwd=bh27",
+      "code": "bh27"
+    },
+    {
+      "name": "夸克网盘",
+      "url": "https://pan.quark.cn/s/730bda202038"
+    }
+  ],
   "authors": {
     "original": "WackyTurtle",
     "translation": "阿省"
@@ -18,13 +36,5 @@
     "参与大量支线任务，包括寻宝、植物熏制和穿越时空之旅。",
     "多种结局（四个）。",
     "超过 13 个隐藏的传说等待你去发现。"
-  ],
-  "images": [
-    "images/shot-story.jpg",
-    "images/shot-battle.jpg"
-  ],
-  "links": [
-    { "name": "夸克网盘", "url": "https://pan.quark.cn/s/dcfe56c688f7" },
-    { "name": "百度网盘", "url": "https://pan.baidu.com/s/1r3apCxTpLZoQsz7SaFXLGg?pwd=bh27", "code": "bh27" }
   ]
 }

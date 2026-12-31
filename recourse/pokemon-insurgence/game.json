@@ -2,9 +2,13 @@
   "id": "pokemon-insurgence",
   "title": "宝可梦 叛乱",
   "subtitle": "Pokémon Insurgence 汉化版",
-  "version": "2.0.2",
+  "version": "2.0.2.1",
   "updatedAt": "2026-12-19",
-  "tags": ["汉化", "已完结"],
+  "updateLog": "修复部分训练家报错和领奖报错",
+  "tags": [
+    "汉化",
+    "已完结"
+  ],
   "cover": "images/cover.jpg",
   "images": [
     "images/shot-1.jpg",
@@ -12,13 +16,13 @@
   ],
   "links": [
     {
-      "name": "夸克网盘",
-      "url": "https://pan.quark.cn/s/37de1587b0de"
-    },
-    {
       "name": "百度网盘",
       "url": "https://pan.baidu.com/s/1pWwSCTEwtx94SwLM1_OFHg?pwd=phf6",
       "code": "phf6"
+    },
+    {
+      "name": "夸克网盘",
+      "url": "https://pan.quark.cn/s/e1ef6d804c26"
     }
   ],
   "authors": {

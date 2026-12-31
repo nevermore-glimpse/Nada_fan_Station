@@ -4,8 +4,27 @@
   "subtitle": "Pokémon Unbreakable Ties 汉化版",
   "version": "4.8.4",
   "updatedAt": "2026-12-19",
-  "tags": ["汉化"],
+  "tags": [
+    "汉化"
+  ],
   "cover": "images/cover.jpg",
+  "images": [
+    "images/shot-1.jpg",
+    "images/shot-2.jpg",
+    "images/shot-3.jpg",
+    "images/shot-4.jpg"
+  ],
+  "links": [
+    {
+      "name": "百度网盘",
+      "url": "https://pan.baidu.com/s/1BAzUiSosrl-Tqt3yCKIuOQ?pwd=632u",
+      "code": "632u"
+    },
+    {
+      "name": "夸克网盘",
+      "url": "https://pan.quark.cn/s/9862421873bc"
+    }
+  ],
   "authors": {
     "original": "Samu",
     "translation": "圣羽风"
@@ -31,22 +50,5 @@
     "最多8个存档槽，支持多次通关",
     "医疗包（宝可梦药瓶）：随时随地治疗宝可梦",
     "游戏评分系统（v4.9新增）：积分倍率随难度增加，可与其他玩家比较排名"
-  ],
-  "images": [
-    "images/shot-1.jpg",
-    "images/shot-2.jpg",
-    "images/shot-3.jpg",
-    "images/shot-4.jpg"
-  ],
-  "links": [
-    {
-      "name": "夸克网盘",
-      "url": "https://pan.quark.cn/s/1fb774f92b00"
-    },
-    {
-      "name": "百度网盘",
-      "url": "https://pan.baidu.com/s/1BAzUiSosrl-Tqt3yCKIuOQ?pwd=632u",
-      "code": "632u"
-    }
   ]
 }
