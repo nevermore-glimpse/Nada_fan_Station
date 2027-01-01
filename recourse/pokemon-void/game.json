@@ -1,0 +1,45 @@
+{
+  "id": "pokemon-void",
+  "title": "宝可梦虚空",
+  "subtitle": "Pokemon Void",
+  "version": "1.9",
+  "updatedAt": "2027-01-01",
+  "updateLog": "Alt加速",
+  "tags": [
+    "汉化",
+    "已完结"
+  ],
+  "cover": "images/cover.jpg",
+  "images": [
+    "images/shot-1.jpg",
+    "images/shot-2.jpg",
+    "images/shot-3.jpg",
+    "images/shot-4.jpg",
+    "images/shot-5.jpg",
+    "images/shot-6.jpg"
+  ],
+  "links": [
+    {
+      "name": "百度网盘",
+      "url": "https://pan.baidu.com/s/1sG2CA830KWJvfcrM77KHcA?pwd=xbj5",
+      "code": "xbj5"
+    },
+    {
+      "name": "夸克网盘",
+      "url": "https://pan.quark.cn/s/5080a752be71"
+    }
+  ],
+  "authors": {
+    "original": "Rory F-G",
+    "translation": "小语咒"
+  },
+  "description": "斯特罗尼姆地区正在由奥丁公司计划重建，正在寻找训练家帮助培育强大的宝可梦，以支持他们的事业。修复工作是一项重大任务，每个人都必须尽自己的一份力，包括你。与查德、泰隆以及公司指挥官们一起完成任务，成为经验丰富的训练师。不过，随着你变得更强，敌人也会变得更强。这是一项艰巨的挑战，你觉得自己能应付吗？",
+  "features": [
+    "74种全新动画宝可梦物种及多个回归物种",
+    "等级调整，保持游戏挑战性（这也意味着无需刷级）",
+    "冗长剧情（主游戏约12-14小时）",
+    "虚空影响宝可梦",
+    "成就解锁",
+    "旅途中有大量秘密等待发掘"
+  ]
+}
