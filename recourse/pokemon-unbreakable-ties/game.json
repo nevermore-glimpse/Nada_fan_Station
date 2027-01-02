@@ -1,9 +1,10 @@
 {
   "id": "pokemon-unbreakable-ties",
-  "title": "宝可梦 不灭之绊",
-  "subtitle": "Pokémon Unbreakable Ties 汉化版",
-  "version": "4.8.4",
-  "updatedAt": "2026-12-19",
+  "title": "宝可梦 不灭之绊 新版",
+  "subtitle": "Pokémon Unbreakable Ties New Version",
+  "version": "0.2",
+  "updatedAt": "2027-01-02",
+  "updateLog": "更新在线模式，加入官方中文，更新大量立绘，升级引擎为新版引擎，没有更新剧情",
   "tags": [
     "汉化"
   ],
@@ -27,7 +28,7 @@
   ],
   "authors": {
     "original": "Samu",
-    "translation": "圣羽风"
+    "translation": "官方中文"
   },
   "description": "17岁时，你和儿时好友达雷克、艾达决定参加宝可梦训练家考试，希望成为宝可梦大师。与朋友们不同，你一直不太有动力——直到现在。阿拉玛教授给了你一只初始宝可梦，但由于一场混乱，你没有像其他人那样获得宝可梦，取而代之的是一枚来自南方群岛的神秘蛋。那天晚上，你们在麻雀海滩目睹了传说宝可梦拉帝亚斯和拉帝欧斯在空中嬉戏，在它们的影响下，蛋孵化出了一只利欧路，标志着你的冒险真正开始。你们一起出发穿越热带阿克比亚地区，挑战道馆馆主，揭开这片土地深藏的秘密。你会成为阿克比亚需要的英雄吗？",
   "features": [
