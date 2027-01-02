@@ -1,0 +1,47 @@
+{
+  "id": "pokemon-old-world-dawn",
+  "title": "宝可梦旧世界的黎明",
+  "subtitle": "Pokemon Old World Dawn",
+  "version": "1.0",
+  "updatedAt": "2027-01-02",
+  "updateLog": "非常独特的UI设计，非常独特的机制，全新虚空属性，众多独特地区宝可梦",
+  "tags": [
+    "汉化",
+    "已完结"
+  ],
+  "cover": "images/cover.jpg",
+  "images": [
+    "images/shot-1.jpg",
+    "images/shot-2.jpg",
+    "images/shot-3.jpg",
+    "images/shot-4.jpg",
+    "images/shot-5.jpg",
+    "images/shot-6.jpg",
+    "images/shot-7.jpg"
+  ],
+  "links": [
+    {
+      "name": "百度网盘",
+      "url": "https://pan.baidu.com/s/1z0R9CEXXlrL1SbUrjUd8VQ?pwd=4pci",
+      "code": "4pci"
+    },
+    {
+      "name": "夸克网盘",
+      "url": "https://pan.quark.cn/s/0ff8c0ff0e38"
+    }
+  ],
+  "authors": {
+    "original": "Yuko115",
+    "translation": "我真的吃饱啦，攻略制作：Yuko115"
+  },
+  "description": "你是伊芙，一位在空中之城塞莱斯提亚过着相对平常生活的学生。但在开学第一天，你遇到了一个自称'奈特'的神秘生物，从那一刻起，一切都将改变。\n一个曾让整个宇宙陷入困境的原始实体已经从囚禁中解放，世界再次面临着虚空力量的威胁，这种力量能够吞噬人类和宝可梦的所有生命能量。\n开启一场环游世界的冒险，寻找拯救世界的方法，结识各种各样的人物，他们将在你的旅途中助你一臂之力！最重要的是，在这次旅程中发现真实的自我。",
+  "features": [
+    "全新属性：虚空",
+    "丰富的小游戏制作系统",
+    "多个区域和支线头目",
+    "地区形态和替代进化",
+    "众多成就等待完成",
+    "多样化的皮肤",
+    "独特机制的大型Boss战斗"
+  ]
+}

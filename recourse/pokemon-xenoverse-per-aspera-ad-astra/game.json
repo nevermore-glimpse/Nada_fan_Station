@@ -1,0 +1,39 @@
+{
+  "id": "pokemon-xenoverse-per-aspera-ad-astra",
+  "title": "宝可梦异界",
+  "subtitle": "Xenoverse：Per Aspera Ad Astra",
+  "version": "1.0",
+  "updatedAt": "2027-01-02",
+  "tags": [
+    "汉化",
+    "已完结"
+  ],
+  "cover": "images/cover.jpg",
+  "images": [
+    "images/shot-1.jpg",
+    "images/shot-2.jpg",
+    "images/shot-3.jpg"
+  ],
+  "links": [
+    {
+      "name": "百度网盘",
+      "url": "https://pan.baidu.com/s/1fg0g-AcxEm03OOfiFNfZlw?pwd=shze",
+      "code": "shze"
+    },
+    {
+      "name": "夸克网盘",
+      "url": "https://pan.quark.cn/s/1a88ca5a4676"
+    }
+  ],
+  "authors": {
+    "original": "WEEDLE",
+    "translation": "耿鬼汉化组"
+  },
+  "description": "在异界裂缝频发的艾尔迪乌地区，主角踏上了寻找不知所踪的父亲的宝可梦之旅，收服各种来自异界的X宝可梦，揭开一件又一件的谜团，似乎发现一切远比自己想象的复杂。异界侵蚀就在眼前，你能否阻止次元团的阴险计划，维持地球与异界之间平衡呢？",
+  "features": [
+    "全图鉴超过1000只宝可梦，，并且战斗皆为动图。其中地区形态加原创宝可梦超过270种，还有165只复古风格的一代宝可梦，以及新的宝可梦Mega形态。",
+    "全新的宝可手套和Ui界面，现实的昼夜系统与光影效果，便捷的秘传机器和成就系统。",
+    "全新的声音属性以及多种原创招式和特性。大量Npc原创精美立绘。",
+    "全新地区与原创剧情，八个道馆挑战加上四大领主，以及5个DLC，以及电影级别的CG动画。"
+  ]
+}
